@@ -63,13 +63,13 @@ import javax.swing.WindowConstants;
  */
 public class FilterBuilderDialog extends JDialog {
 
-    private static final Font TITLE_FONT = new Font("Segoe UI", Font.BOLD, 16);
-    private static final Font BOLD_FONT = new Font("Segoe UI", Font.BOLD, 12);
-    private static final Font PLAIN_FONT = new Font("Segoe UI", Font.PLAIN, 12);
-    private static final Font MONO_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 12);
-    private static final Color HINT_COLOR = new Color(90, 90, 90);
-    private static final Color ERROR_COLOR = new Color(180, 30, 30);
-    private static final Color OK_COLOR = new Color(20, 110, 40);
+    private static final Font TITLE_FONT = Ui.font(Font.BOLD, 18f);
+    private static final Font BOLD_FONT = Ui.font(Font.BOLD, 13f);
+    private static final Font PLAIN_FONT = Ui.font(Font.PLAIN, 13f);
+    private static final Font MONO_FONT = Ui.mono(12.5f);
+    private static final Color HINT_COLOR = Ui.MUTED;
+    private static final Color ERROR_COLOR = Ui.ERROR;
+    private static final Color OK_COLOR = Ui.SUCCESS;
 
     private final DefaultListModel<FilterStep> stepsModel = new DefaultListModel<>();
     private final JList<FilterStep> stepsList = new JList<>(stepsModel);
@@ -114,8 +114,8 @@ public class FilterBuilderDialog extends JDialog {
             openFile(filterFile, false);
         }
         refresh();
-        setSize(820, 620);
-        setMinimumSize(new Dimension(700, 520));
+        setSize(900, 640);
+        setMinimumSize(new Dimension(720, 540));
         setLocationRelativeTo(owner);
     }
 
@@ -158,7 +158,7 @@ public class FilterBuilderDialog extends JDialog {
         JPanel center = new JPanel(new BorderLayout(0, 8));
         JPanel stepsPanel = new JPanel(new BorderLayout(8, 0));
         stepsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        stepsList.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        stepsList.setFont(Ui.font(Font.PLAIN, 13.5f));
         stepsList.setCellRenderer(new StepRenderer());
         stepsList.addListSelectionListener(e -> updateButtons());
         stepsList.addMouseListener(new MouseAdapter() {
@@ -178,11 +178,11 @@ public class FilterBuilderDialog extends JDialog {
             public void actionPerformed(java.awt.event.ActionEvent e) {editStep();}
         });
         JScrollPane listScroll = new JScrollPane(stepsList);
-        listScroll.setBorder(BorderFactory.createTitledBorder("Filter steps (double-click a step to change it)"));
-        stepsPanel.add(listScroll, BorderLayout.CENTER);
+        listScroll.setBorder(BorderFactory.createLineBorder(Ui.BORDER));
+        stepsPanel.add(section("Filter steps", "double-click a step to change it", listScroll), BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 6));
-        JButton btnAdd = new JButton("+ Add step...");
+        JButton btnAdd = Ui.primaryButton("+ Add step...");
         btnAdd.setFont(BOLD_FONT);
         btnAdd.addActionListener(e -> addStep());
         btnEdit.addActionListener(e -> editStep());
@@ -197,17 +197,18 @@ public class FilterBuilderDialog extends JDialog {
         buttons.add(btnUp);
         buttons.add(btnDown);
         JPanel buttonsHolder = new JPanel(new BorderLayout());
-        buttonsHolder.setBorder(BorderFactory.createEmptyBorder(16, 0, 0, 0));
+        buttonsHolder.setBorder(BorderFactory.createEmptyBorder(26, 0, 0, 0));
         buttonsHolder.add(buttons, BorderLayout.NORTH);
         stepsPanel.add(buttonsHolder, BorderLayout.EAST);
         center.add(stepsPanel, BorderLayout.CENTER);
 
         filePreview.setEditable(false);
         filePreview.setFont(MONO_FONT);
-        filePreview.setBackground(new Color(245, 245, 245));
+        filePreview.setBackground(Ui.SUBTLE_FILL);
+        filePreview.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
         JScrollPane previewScroll = new JScrollPane(filePreview);
-        previewScroll.setBorder(BorderFactory.createTitledBorder("What will be saved in the filter file"));
-        center.add(previewScroll, BorderLayout.SOUTH);
+        previewScroll.setBorder(BorderFactory.createLineBorder(Ui.BORDER));
+        center.add(section("What will be saved in the filter file", null, previewScroll), BorderLayout.SOUTH);
         root.add(center, BorderLayout.CENTER);
 
         // Bottom: open/new on the left, save/use/close on the right
@@ -225,7 +226,7 @@ public class FilterBuilderDialog extends JDialog {
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         JButton btnSave = new JButton("Save filter file...");
         btnSave.addActionListener(e -> saveAs());
-        JButton btnUse = new JButton("Save and use for filtering");
+        JButton btnUse = Ui.primaryButton("Save and use for filtering");
         btnUse.setFont(BOLD_FONT);
         btnUse.setToolTipText("Save the file and select it as the filtration order file (Step 1) in the main window.");
         btnUse.addActionListener(e -> saveAndUse());
@@ -240,6 +241,24 @@ public class FilterBuilderDialog extends JDialog {
 
         getRootPane().registerKeyboardAction(e -> closeWindow(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }
+
+    /** A bold heading (with an optional grey note) above a component. */
+    private static JPanel section(String title, String note, JComponent body) {
+        JPanel p = new JPanel(new BorderLayout(0, 6));
+        JPanel head = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JLabel t = new JLabel(title);
+        t.setFont(BOLD_FONT);
+        head.add(t);
+        if (note != null) {
+            JLabel n = new JLabel("   " + note);
+            n.setFont(Ui.font(Font.PLAIN, 12f));
+            n.setForeground(HINT_COLOR);
+            head.add(n);
+        }
+        p.add(head, BorderLayout.NORTH);
+        p.add(body, BorderLayout.CENTER);
+        return p;
     }
 
     private static JComponent leftAligned(JComponent c) {
@@ -639,19 +658,29 @@ public class FilterBuilderDialog extends JDialog {
             row++;
             c.gridy = row; c.weighty = 0;
             c.fill = GridBagConstraints.HORIZONTAL;
-            JPanel previewPanel = new JPanel(new BorderLayout(0, 2));
-            previewPanel.setBorder(BorderFactory.createTitledBorder("Line written to the filter file"));
+            JPanel previewPanel = new JPanel(new BorderLayout(0, 4));
+            previewPanel.setBackground(Ui.SUBTLE_FILL);
+            previewPanel.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Ui.BORDER), BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+            JLabel previewTitle = new JLabel("Line written to the filter file");
+            previewTitle.setFont(Ui.font(Font.BOLD, 12f));
+            previewTitle.setForeground(HINT_COLOR);
             lineLabel.setFont(MONO_FONT);
             statusLabel.setFont(PLAIN_FONT);
-            previewPanel.add(lineLabel, BorderLayout.NORTH);
-            previewPanel.add(statusLabel, BorderLayout.SOUTH);
+            JPanel previewBody = new JPanel(new BorderLayout(0, 2));
+            previewBody.setOpaque(false);
+            previewBody.add(lineLabel, BorderLayout.NORTH);
+            previewBody.add(statusLabel, BorderLayout.SOUTH);
+            previewPanel.add(previewTitle, BorderLayout.NORTH);
+            previewPanel.add(previewBody, BorderLayout.CENTER);
             root.add(previewPanel, c);
 
             row++;
             c.gridy = row;
             JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-            JButton ok = new JButton("OK");
+            JButton ok = Ui.primaryButton("OK");
             ok.setFont(BOLD_FONT);
+            ok.setPreferredSize(new Dimension(90, ok.getPreferredSize().height));
             ok.addActionListener(e -> accept());
             JButton cancel = new JButton("Cancel");
             cancel.addActionListener(e -> dispose());

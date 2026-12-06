@@ -102,7 +102,7 @@ public class VcfFilter {
                         end.add(endt);
                         xLinkedList.add(new LinkedList<>());
                     } catch (NumberFormatException e) {
-                        System.out.println("problem in reading BED file.");
+                        JOptionPane.showMessageDialog(null, "The BED file " + file.getName() + " has a line whose start or end isn't a whole number:\n" + line, "Error", JOptionPane.ERROR_MESSAGE);
                         return false;
                     }
                 }

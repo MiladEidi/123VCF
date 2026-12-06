@@ -1,0 +1,385 @@
+<html>
+<head>
+<style type="text/css">
+body { font-family: "%FONT%", sans-serif; color: #1D2939; background-color: #FFFFFF; margin-left: 34px; margin-right: 34px; margin-top: 10px; margin-bottom: 40px; }
+h1 { font-size: 22pt; color: #1D2939; margin-top: 18px; margin-bottom: 4px; }
+h2 { font-size: 17pt; color: #1D2939; margin-top: 30px; margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #E2E6EC; }
+h3 { font-size: 13pt; color: #B9261F; margin-top: 18px; margin-bottom: 4px; }
+p { margin-top: 6px; margin-bottom: 6px; }
+li { margin-bottom: 4px; }
+ul, ol { margin-top: 4px; margin-left: 22px; }
+.lead { color: #475467; }
+.muted { color: #667085; }
+code { font-family: monospace; color: #B9261F; }
+pre { font-family: monospace; background-color: #F3F5F8; padding: 10px; margin-top: 6px; margin-bottom: 8px; color: #1D2939; }
+a { color: #C92B25; }
+table.grid { border-collapse: collapse; margin-top: 6px; margin-bottom: 8px; }
+table.grid th { background-color: #F3F5F8; text-align: left; padding: 6px; border-width: 1px; border-style: solid; border-color: #E2E6EC; }
+table.grid td { padding: 6px; border-width: 1px; border-style: solid; border-color: #E2E6EC; vertical-align: top; }
+.btn { color: #FFFFFF; background-color: #E0312B; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<a name="start"></a>
+<h1>123VCF guide &amp; tutorial</h1>
+<p class="lead">Filter an annotated VCF file down to the variants that matter, in three simple steps,
+without writing scripts.</p>
+
+<p>A VCF file from a sequencing project often contains tens of thousands to millions of variants.
+Most of them are common, low quality or outside the regions you care about. 123VCF lets you describe
+which variants you want as a list of <b>filter steps</b>. It runs every variant through those steps and writes
+the survivors to a new VCF file, plus easy-to-read tables if you want them.</p>
+
+<table width="100%" cellpadding="12" cellspacing="0"><tr><td bgcolor="#FDF0EF">
+<b>The idea in one sentence:</b> variants go through your steps from top to bottom, and only the
+variants that pass <b>every</b> step end up in the output file.
+</td></tr></table>
+
+<p>What 123VCF can filter on:</p>
+<ul>
+<li><b>Annotations</b> in the INFO column, as text or as numbers, for example the gene region from ANNOVAR,
+the consequence from VEP or SnpEff, a population allele frequency (gnomAD, 1000 Genomes) or a pathogenicity score (CADD, REVEL).</li>
+<li>The variant <b>quality</b> (the QUAL column).</li>
+<li><b>Genomic regions</b> listed in one or more BED files, such as a gene panel or an exome capture kit.</li>
+<li><b>Per-sample</b> information: genotype (GT), read depth (DP) and genotype quality (GQ).</li>
+</ul>
+<p>Input files can be plain <code>.vcf</code>, or compressed as <code>.vcf.gz</code> (including bgzip), <code>.vcf.bz2</code>
+or <code>.zip</code>.</p>
+
+<!-- ===================================================================== -->
+<a name="quick"></a>
+<h2>Quick start</h2>
+<p>The <b>Filter</b> tab has three numbered cards. A card turns green when its step is done.</p>
+
+<h3>Step 1 &mdash; Filter steps</h3>
+<p>Click <a href="app:builder"><b>Create / edit filters...</b></a> to open the Filter Builder, add your steps and press
+<b>Save and use for filtering</b>. If you already have a filter file from an earlier analysis, use
+<b>Choose file...</b> instead.</p>
+
+<h3>Step 2 &mdash; Input VCF file</h3>
+<p>Choose your annotated VCF file. It must have a normal VCF header: the first line starts with
+<code>##fileformat=VCF</code>, the annotations are declared in <code>##INFO</code> lines, and there is a column header line
+<code>#CHROM POS ID REF ALT QUAL FILTER INFO ...</code>.</p>
+
+<h3>Step 3 &mdash; Output file</h3>
+<p>Choose where to save the result. End the name with <code>.vcf</code>, <code>.vcf.gz</code> or <code>.vcf.bz2</code>.
+If you leave the extension off, <code>.vcf</code> is added.</p>
+
+<h3>Run</h3>
+<p>Check the <b>Options</b>, then press the red <b>Let's Filter</b> button. The progress bar shows how far it has got.
+When it finishes, the <b>Results</b> panel shows how many variants survived each step, and
+<b>Open output folder</b> takes you straight to your files.</p>
+
+<table width="100%" cellpadding="12" cellspacing="0"><tr><td bgcolor="#EEF7F2">
+<b>Tip:</b> choose the input VCF (Step 2) <i>before</i> opening the Filter Builder. The builder then reads the file's
+annotations and sample names, so you can pick them from lists instead of typing them.
+</td></tr></table>
+
+<!-- ===================================================================== -->
+<a name="builder"></a>
+<h2>Tutorial: the Filter Builder</h2>
+<p>The Filter Builder is where you describe which variants you want. You don't need to know any file syntax:
+everything is chosen from lists, and the builder writes the filter file for you.</p>
+
+<h3>1. Open it</h3>
+<p>On the Filter tab, click <a href="app:builder"><b>Create / edit filters...</b></a>. If a filter file is already selected,
+it opens for editing.</p>
+
+<h3>2. Let it read your VCF (recommended)</h3>
+<p>At the top of the builder you'll see where the choices come from. If no VCF was read yet, click
+<b>Read annotations from a VCF...</b> and pick your file. Only the header is read, so this is quick even for very large files.</p>
+
+<h3>3. Add a step</h3>
+<p>Click <b>+ Add step...</b>. A small window asks three things:</p>
+<ol>
+<li><b>Filter on</b> &mdash; what kind of filter this is (see <a href="#types">Filter types explained</a>).</li>
+<li><b>Annotation</b> &mdash; for annotation filters, which INFO field to look at. Pick it from the list or type it.
+Below the box you'll see the field's description from the VCF header. If the field holds numbers but you chose a text filter
+(or the other way round), you'll get a tip.</li>
+<li><b>Matching variants: Keep them / Remove them</b> &mdash; whether variants that match this step stay or go.</li>
+</ol>
+<p>Then fill in the values or conditions. At the bottom, <b>Line written to the filter file</b> shows the result as you type.
+If something is missing, a red message tells you exactly what. Press <b>OK</b> when it says <i>Ready</i>.</p>
+
+<h3>4. Organise your steps</h3>
+<ul>
+<li><b>Double-click</b> a step (or select it and press <b>Edit...</b>) to change it.</li>
+<li><b>Move up</b> / <b>Move down</b> change the order. See <a href="#order">Choosing the order of steps</a>.</li>
+<li><b>Duplicate</b> copies a step, which is handy when you need two similar ones.</li>
+<li><b>Delete</b> (or the Delete key) removes the selected step.</li>
+</ul>
+<p>Every step is described in plain English in the list, for example
+<i>"Keep variants where gnomAD_AF &lt; 0.01"</i>. The box at the bottom shows exactly what will be saved.</p>
+
+<h3>5. Save</h3>
+<ul>
+<li><b>Save and use for filtering</b> saves the file and selects it as Step 1 in the main window. This is usually what you want.</li>
+<li><b>Save filter file...</b> saves it somewhere you choose, for example to reuse it later or share it with a colleague.</li>
+<li><b>Open filter file...</b> loads an existing file so you can change it. <b>Start over</b> clears everything.</li>
+</ul>
+<p class="muted">Filter files are small text files. Keep them next to your results: they record exactly how your variant list was produced.</p>
+
+<!-- ===================================================================== -->
+<a name="types"></a>
+<h2>Filter types explained</h2>
+<p>Every step either <b>keeps</b> the variants that match it (and drops the rest), or <b>removes</b> the variants that match it
+(and keeps the rest).</p>
+
+<table class="grid" width="100%">
+<tr><th width="24%">Filter on</th><th>A variant matches when...</th><th width="30%">Typical use</th></tr>
+<tr><td><b>Annotation text &ndash; exact match</b></td>
+<td>the annotation is <i>exactly</i> one of your values. With several values, any one of them is enough. Case is ignored.</td>
+<td>Keep <code>Func.refGene</code> = exonic, splicing</td></tr>
+<tr><td><b>Annotation text &ndash; contains</b></td>
+<td>the annotation <i>contains</i> one of your values anywhere in it. Case is ignored.</td>
+<td>Remove <code>ExonicFunc.refGene</code> containing "synonymous"</td></tr>
+<tr><td><b>Annotation number</b></td>
+<td>the number meets <i>all</i> of your conditions (&ge;, &gt;, &le;, &lt;, =).</td>
+<td>Keep <code>gnomAD_AF</code> &lt; 0.01; keep <code>CADD_phred</code> &ge; 20</td></tr>
+<tr><td><b>Variant quality (QUAL)</b></td>
+<td>the QUAL column meets <i>all</i> of your conditions.</td>
+<td>Keep QUAL &ge; 30</td></tr>
+<tr><td><b>Genomic regions (BED file)</b></td>
+<td>the variant's position is inside one of the regions in your BED file(s).</td>
+<td>Keep only variants in a gene panel</td></tr>
+<tr><td><b>Sample genotype (GT)</b></td>
+<td><i>every</i> listed sample has the chosen genotype.</td>
+<td>Child heterozygous, parents homozygous reference</td></tr>
+<tr><td><b>Sample read depth (DP)</b></td>
+<td><i>every</i> listed sample meets its condition.</td>
+<td>Keep DP &ge; 10 in all samples</td></tr>
+<tr><td><b>Sample genotype quality (GQ)</b></td>
+<td><i>every</i> listed sample meets its condition.</td>
+<td>Keep GQ &ge; 20 in all samples</td></tr>
+</table>
+
+<h3>Text filters in detail</h3>
+<ul>
+<li>Enter one value per line. Values can't contain commas.</li>
+<li>If the annotation holds several comma-separated values (common for multi-allelic sites or several genes),
+each value is checked, and one match is enough.</li>
+<li>Use <b>contains</b> when the annotation combines several terms, e.g. ANNOVAR's <code>exonic\x3bsplicing</code>, or
+VEP/SnpEff consequences like <code>missense_variant&amp;splice_region_variant</code>.</li>
+<li>A variant that doesn't have the annotation at all is <b>always kept</b> by a text step, whether the step keeps or removes matches.</li>
+</ul>
+
+<h3>Number filters in detail</h3>
+<ul>
+<li>Add one or more conditions. A variant matches only when <b>all</b> of them are true, so
+"&ge; 0.2" plus "&le; 0.8" means "between 0.2 and 0.8".</li>
+<li>Numbers must be zero or positive. Decimals (<code>0.001</code>) and scientific notation (<code>1e-3</code>) are both fine;
+the builder converts them for you.</li>
+<li><b>Missing values:</b> a variant with no value (or <code>.</code>) for the annotation counts as matching. So with
+<b>Keep</b> it stays, and with <b>Remove</b> it goes. This is usually what you want for allele frequencies: a variant missing from gnomAD
+is likely rare, so "Keep gnomAD_AF &lt; 0.01" keeps it.</li>
+</ul>
+
+<h3>Genotype codes</h3>
+<table class="grid">
+<tr><th>Choice</th><th>Matches the genotypes</th></tr>
+<tr><td>Heterozygous (HET)</td><td><code>0/1 1/0 0/2 2/0 1/2 2/1</code> (and the phased <code>|</code> versions)</td></tr>
+<tr><td>Homozygous alternative (HOM)</td><td><code>1/1 2/2</code> (and <code>1|1 2|2</code>)</td></tr>
+<tr><td>Homozygous reference (REFHOM)</td><td><code>0/0</code> (and <code>0|0</code>)</td></tr>
+</table>
+<p>Missing genotypes such as <code>./.</code> don't match any choice. <b>All samples</b> means every sample in the VCF must
+have that genotype.</p>
+
+<h3>BED files</h3>
+<ul>
+<li>A BED file is a tab-separated text file. Each line holds at least: chromosome, start, end.</li>
+<li>A variant is inside a region when start &le; POS &le; end. <code>chr1</code> and <code>1</code> are treated as the same chromosome.</li>
+<li>You can add several BED files to one step; being inside any one region is enough.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<a name="example-trio"></a>
+<h2>Example: de novo variants in a trio</h2>
+<p><b>Goal:</b> find rare, protein-affecting variants that the child carries but neither parent has.
+The VCF is annotated with ANNOVAR and gnomAD, and has three samples: <code>Proband</code>, <code>Mother</code> and <code>Father</code>.</p>
+
+<p>In the Filter Builder, add these steps in this order:</p>
+<table class="grid" width="100%">
+<tr><th>#</th><th>Filter on</th><th>Settings</th><th>Why</th></tr>
+<tr><td>1</td><td>Variant quality (QUAL)</td><td>Keep, value &ge; 30</td><td>Drop low-confidence calls first.</td></tr>
+<tr><td>2</td><td>Sample read depth (DP)</td><td>Keep, All samples &ge; 10</td><td>Every family member must be well covered.</td></tr>
+<tr><td>3</td><td>Annotation text &ndash; exact</td><td>Keep, <code>Func.refGene</code> = exonic, splicing</td><td>Focus on coding and splice sites.</td></tr>
+<tr><td>4</td><td>Annotation text &ndash; contains</td><td>Remove, <code>ExonicFunc.refGene</code> contains synonymous</td><td>Silent changes rarely cause disease.</td></tr>
+<tr><td>5</td><td>Annotation number</td><td>Keep, <code>gnomAD_exome_ALL</code> &lt; 0.001</td><td>De novo variants should be very rare.</td></tr>
+<tr><td>6</td><td>Sample genotype (GT)</td><td>Keep, Proband = Heterozygous, Mother = Homozygous reference, Father = Homozygous reference</td><td>The actual de novo pattern.</td></tr>
+</table>
+
+<p>The builder saves this as:</p>
+<pre>QUAL, numeric, include == &gt;=30
+FORMATDP, numeric, include == ALL&gt;=10
+Func.refGene, text_exact, include == exonic, splicing
+ExonicFunc.refGene, text_contain, exclude == synonymous
+gnomAD_exome_ALL, numeric, include == &lt;0.001
+FORMATGT, text_exact, include == Proband=HET, Mother=REFHOM, Father=REFHOM</pre>
+
+<p>After running, the Results panel shows something like:</p>
+<pre>All Variants: 98412
+1- QUAL: 91207 variants are survived after this filter.
+2- FORMATDP: 80544 variants are survived after this filter.
+3- Func.refGene: 12931 variants are survived after this filter.
+4- ExonicFunc.refGene: 6875 variants are survived after this filter.
+5- gnomAD_exome_ALL: 412 variants are survived after this filter.
+6- FORMATGT: 3 variants are survived after this filter.</pre>
+<p class="muted">The numbers are only an illustration. Annotation names depend on the tool and database version you used,
+so always pick them from the list the builder reads from your own VCF.</p>
+
+<h3>Variations on the same idea</h3>
+<ul>
+<li><b>Recessive (homozygous):</b> Proband = Homozygous alternative, Mother = Heterozygous, Father = Heterozygous, with a looser frequency, e.g. &lt; 0.01.</li>
+<li><b>Single sample:</b> leave out the genotype step, or use one row: your sample = Heterozygous or Homozygous alternative (make two separate runs).</li>
+<li><b>Damaging only:</b> add a number step, for example Keep <code>CADD_phred</code> &ge; 20.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<a name="example-panel"></a>
+<h2>Example: a gene panel (BED)</h2>
+<p><b>Goal:</b> look only at variants inside a panel of genes, for example cardiomyopathy genes, and see which genes
+carry more than one variant (possible compound heterozygotes).</p>
+<ol>
+<li>Get a BED file of the panel regions, from your capture kit provider or exported from the UCSC Table Browser.</li>
+<li>In the builder, add a step: <b>Genomic regions (BED file)</b>, <b>Keep them</b>, and click <b>Add BED file...</b>.</li>
+<li>Add your quality and frequency steps as in the previous example.</li>
+<li>In the main window, keep <b>Also create tab-delimited (TSV) tables</b> checked.</li>
+</ol>
+<p>Besides the normal output you'll get <code>&lt;output&gt;_SameFeatureVariants.txt</code>. It lists every BED region
+that contains two or more variants, under a heading like <code>###chr7_117480025_117668665###</code>.</p>
+<table width="100%" cellpadding="12" cellspacing="0"><tr><td bgcolor="#FFF6E5">
+<b>Note:</b> the same-feature table collects variants at the moment they pass the BED step. To list only variants that
+passed <i>all</i> your filters, put the BED step <b>last</b>. With <b>Remove them</b>, no same-feature table is made.
+</td></tr></table>
+
+<!-- ===================================================================== -->
+<a name="order"></a>
+<h2>Choosing the order of steps</h2>
+<p>All steps must pass, so the final variant list is the same whatever the order. The order still matters for two reasons:</p>
+<ul>
+<li><b>The per-step counts</b> in the Results panel are cumulative: each count is the number of variants still left
+after that step. Putting quality filters first tells you how much was technical noise, before the biological filters.</li>
+<li><b>The FILTER column</b>: if you untick <i>Remove filtered variants</i>, each removed variant is labelled with the
+<i>first</i> step it failed.</li>
+</ul>
+<p>A good default order is: quality (QUAL, DP, GQ) &rarr; regions (BED) &rarr; consequence (text) &rarr; frequency &rarr;
+scores &rarr; genotype pattern. When you use the same-feature table, move the BED step to the end.</p>
+
+<!-- ===================================================================== -->
+<a name="outputs"></a>
+<h2>Understanding the results</h2>
+<table class="grid" width="100%">
+<tr><th width="32%">File</th><th>What it contains</th></tr>
+<tr><td><code>name.vcf</code> (or .vcf.gz / .vcf.bz2)</td>
+<td>A valid VCF with the original header, plus a line <code>##Filtered by 123VCF, date, time</code>. It holds the variants
+that passed every step.</td></tr>
+<tr><td><code>name.txt</code></td>
+<td>Only when <i>Also create tab-delimited (TSV) tables</i> is checked. One row per kept variant, with the columns
+Chr, Position, ID, REF, ALT, QUAL, FILTER, then every INFO annotation declared in the header, then every FORMAT field
+for every sample (e.g. <code>Proband_GT</code>, <code>Proband_DP</code>). Missing values are written as <code>NA</code>.
+It opens directly in Excel, LibreOffice or R.</td></tr>
+<tr><td><code>name_SameFeatureVariants.txt</code></td>
+<td>Only with TSV tables and a <i>Keep</i> BED step: the variants grouped by BED region, for regions with two or more variants.</td></tr>
+</table>
+
+<h3>Options</h3>
+<ul>
+<li><b>Remove filtered variants from the output</b> (on by default): only the survivors are written.
+Turn it off to keep <i>every</i> variant. Survivors then get <code>PASS</code> in the FILTER column, and the others get the
+name of the step that removed them (e.g. <code>gnomAD_exome_ALL</code> or <code>FORMATGT</code>). This is useful for auditing
+your filters, or for loading the result into a viewer such as IGV.</li>
+<li><b>Also create tab-delimited (TSV) tables</b>: see above. With 50 or more samples the table gets very wide,
+so 123VCF asks before making it.</li>
+</ul>
+
+<h3>The Results panel</h3>
+<p>It shows the date, the input file, how many steps were used, the total number of variants, and the number left after each step.
+Right-click it to copy text, or use <b>Copy log</b> to paste the whole summary into your lab notebook.</p>
+
+<!-- ===================================================================== -->
+<a name="syntax"></a>
+<h2>Filter file reference</h2>
+<p class="muted">You don't need this if you use the Filter Builder. It is here for advanced users who want to write
+or check filter files by hand.</p>
+
+<p>A filter file is a plain text file with one step per line:</p>
+<pre>NAME, type, include|exclude == value1, value2, ...</pre>
+<ul>
+<li><b>NAME</b>: the INFO annotation, or one of the special names <code>QUAL</code>, <code>BED</code>,
+<code>FORMATGT</code> (or <code>GENOTYPE</code>), <code>FORMATDP</code> or <code>FORMATGQ</code>.</li>
+<li><b>type</b>: <code>text_exact</code>, <code>text_contain</code> or <code>numeric</code>.</li>
+<li><b>include</b> keeps matching variants; <b>exclude</b> removes them.</li>
+<li>After <code>==</code> come the values, separated by commas.</li>
+<li>Empty lines, and lines starting with <code>#</code>, are ignored. Use them for notes.</li>
+</ul>
+
+<table class="grid" width="100%">
+<tr><th width="34%">Filter</th><th>Example line</th></tr>
+<tr><td>Text, exact</td><td><code>Func.refGene, text_exact, include == exonic, splicing</code></td></tr>
+<tr><td>Text, contains</td><td><code>ExonicFunc.refGene, text_contain, exclude == synonymous</code></td></tr>
+<tr><td>Number (all conditions must be true)</td><td><code>AF, numeric, include == &gt;=0.2, &lt;=0.8</code></td></tr>
+<tr><td>Quality</td><td><code>QUAL, numeric, include == &gt;=30</code></td></tr>
+<tr><td>BED regions</td><td><code>BED, numeric, include == /data/panel.bed</code></td></tr>
+<tr><td>Genotype</td><td><code>FORMATGT, text_exact, include == Child=HET, Mom=REFHOM</code></td></tr>
+<tr><td>Genotype, every sample</td><td><code>FORMATGT, text_exact, include == ALL=HET</code></td></tr>
+<tr><td>Read depth</td><td><code>FORMATDP, numeric, include == ALL&gt;=10</code></td></tr>
+<tr><td>Genotype quality, per sample</td><td><code>FORMATGQ, numeric, include == Child&gt;=20, Mom&gt;=20</code></td></tr>
+</table>
+<p>Comparisons: <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>=</code>.
+Genotypes can be written as <code>HET</code>, <code>HOM</code>, <code>REFHOM</code> or as codes such as <code>0/1</code>.
+<code>ALL</code> can't be combined with named samples in the same step.</p>
+
+<!-- ===================================================================== -->
+<a name="tips"></a>
+<h2>Tips &amp; good practice</h2>
+<ul>
+<li><b>Start loose, then tighten.</b> Run with a few steps first, look at the per-step counts, then add steps.
+A step that removes almost everything usually means a wrong annotation name or threshold.</li>
+<li><b>Keep the quality steps.</b> A rare variant in a low-depth sample is often just a sequencing error.</li>
+<li><b>Mind the frequency field.</b> Annotation tools produce many frequency fields (overall, per population, exome or genome).
+Use the one that matches your study, and remember that missing values count as matching (see <a href="#types">number filters</a>).</li>
+<li><b>Name your files clearly</b>, e.g. <code>trio_denovo_filters.txt</code> and <code>trio_denovo.vcf.gz</code>, and keep them together.</li>
+<li><b>Compressed output</b> (<code>.vcf.gz</code>) saves disk space. It is ordinary gzip: run <code>bgzip</code> on the plain VCF
+if you need to index it with tabix.</li>
+<li><b>Audit with FILTER labels:</b> untick <i>Remove filtered variants</i> once, to check why a variant you expected was removed.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<a name="trouble"></a>
+<h2>Troubleshooting &amp; FAQ</h2>
+
+<h3>"This annotation isn't defined in the header of the VCF file"</h3>
+<p>A step uses an annotation name that doesn't appear in a <code>##INFO=&lt;ID=...&gt;</code> line of your VCF. Names must be spelled
+exactly as in the header. Open the Filter Builder, use <b>Read annotations from a VCF...</b> on this file, and pick the name from the list.
+Genotype, DP and GQ steps need the matching <code>##FORMAT</code> lines (GT, DP, GQ).</p>
+
+<h3>"... not found in the input file samples" or "There is a problem in FORMATDP filter order definition"</h3>
+<p>A genotype, DP or GQ step probably names a sample that isn't in the VCF's column header. Sample names must match the VCF.
+Read the VCF in the builder and pick the samples from the list.</p>
+
+<h3>No variants survived</h3>
+<p>Look at the per-step counts to find the step where the count drops to zero, then check its values. Common causes:
+a text value spelled differently from the annotation (e.g. <code>exonic</code> versus <code>Exonic</code> is fine, but
+<code>missense</code> versus <code>nonsynonymous SNV</code> is not), or a threshold in the wrong direction.</p>
+
+<h3>"The VCF file doesn't have sample-based information"</h3>
+<p>Your VCF has no sample columns (it is a sites-only VCF), so genotype, DP and GQ steps can't be used. Remove those steps.</p>
+
+<h3>"It seems the BED file isn't in the right format"</h3>
+<p>Each line of a BED file needs at least three columns separated by <b>tabs</b>: chromosome, start and end, with whole-number positions.
+Remove header or <code>track</code> lines.</p>
+
+<h3>The process takes a long time</h3>
+<p>Big, multi-sample VCFs take a while. Turning off the TSV tables makes it noticeably faster for many samples.
+<b>Stop</b> cancels a run, but the output files will then be incomplete.</p>
+
+<h3>Can I reuse my filters?</h3>
+<p>Yes. A filter file is reusable for any VCF annotated the same way. In the main window use <b>Choose file...</b>, or open it
+in the Filter Builder with <b>Open filter file...</b> to adjust it first.</p>
+
+<p class="muted"><br>123VCF by Milad Eidi &mdash; updates at
+<a href="https://sourceforge.net/projects/project123vcf/">sourceforge.net/projects/project123vcf</a>.</p>
+
+</body>
+</html>

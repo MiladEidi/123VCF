@@ -1,8 +1,15 @@
 package pkg123vcf;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.awt.Toolkit;
-import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -15,6 +22,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,226 +33,567 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipInputStream;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 import org.itadaki.bzip2.BZip2InputStream;
 import org.itadaki.bzip2.BZip2OutputStream;
 
 /**
+ * The main 123VCF window: a "Filter" tab with the three steps (filter file,
+ * input VCF, output file) and a results panel, and a "Guide" tab with the
+ * documentation and tutorials.
+ *
  * @author Milad Eidi
  */
+public class MainWindow extends JFrame {
 
-public class MainWindow extends javax.swing.JFrame {
+    private static final String VERSION = "v1.0";
+    private static final String WEBSITE = "https://sourceforge.net/projects/project123vcf/";
+    private static final String READY_TEXT = "Ready";
+    private static final String DONE_TEXT = "All the processes finished successfully!";
 
-    public MainWindow() {initComponents();}
+    // ------------------------------------------------------------ widgets
+    private final JTabbedPane tabs = new JTabbedPane();
+    private final StepCard cardFilters = new StepCard(1, "Filter steps",
+            "Which variants to keep: build them, or use a saved file.");
+    private final StepCard cardInput = new StepCard(2, "Input VCF file",
+            "Your annotated variants: .vcf, .vcf.gz, .vcf.bz2 or .zip");
+    private final StepCard cardOutput = new StepCard(3, "Output file",
+            "Where to write the filtered variants: .vcf, .vcf.gz or .vcf.bz2");
+    private final JButton btnFilterBuilder = Ui.button("Create / edit filters...");
+    private final JButton btnFilterFileSelection = Ui.button("Choose file...");
+    private final JButton btnAnnFileSelection = Ui.button("Choose file...");
+    private final JButton btnOutPutSelection = Ui.button("Save as...");
+    private final JCheckBox chkboxRemoveVariants = new JCheckBox("Remove filtered variants from the output", true);
+    private final JCheckBox chkboxMakeTSV = new JCheckBox("Also create tab-delimited (TSV) tables", true);
+    private final JButton btnLetsFilter = Ui.primaryButton("Let's Filter");
+    private final JButton btnStop = Ui.button("Stop");
+    private final JButton btnOpenFolder = Ui.button("Open output folder");
+    private final JButton btnCopyLog = Ui.button("Copy log");
+    private final JTextArea textArea = new JTextArea();
+    private final JProgressBar progBar = new JProgressBar(0, 100);
+    private final JLabel statusLabel = new JLabel(" ");
+    private final GuidePanel guidePanel = new GuidePanel(this::handleGuideAction);
 
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        jPopupMenu1 = new javax.swing.JPopupMenu();
-        menuCopy = new javax.swing.JMenuItem();
-        pnlMain = new javax.swing.JPanel();
-        btnLetsFilter = new javax.swing.JButton();
-        btnOutPutSelection = new javax.swing.JButton();
-        btnAnnFileSelection = new javax.swing.JButton();
-        btnFilterFileSelection = new javax.swing.JButton();
-        btnFilterBuilder = new javax.swing.JButton();
-        scrollTextArea = new javax.swing.JScrollPane();
-        textArea = new javax.swing.JTextArea();
-        lbl123VCF1 = new javax.swing.JLabel();
-        lbl123VCF3 = new javax.swing.JLabel();
-        chkboxRemoveVariants = new javax.swing.JCheckBox();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        chkboxMakeTSV = new javax.swing.JCheckBox();
-        btnStop = new javax.swing.JButton();
-        lbl123VCF4 = new javax.swing.JLabel();
-
-        menuCopy.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pkg123vcf/copy.png"))); // NOI18N
-        menuCopy.setText("Copy selected text");
-        menuCopy.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                menuCopyActionPerformed(evt);
-            }
-        });
-        jPopupMenu1.add(menuCopy);
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("123VCF");
-        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("Logo.png")));
-        setResizable(false);
-
-        pnlMain.setBackground(new java.awt.Color(204, 204, 204));
-        pnlMain.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
-
-        btnLetsFilter.setBackground(new java.awt.Color(51, 204, 255));
-        btnLetsFilter.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        btnLetsFilter.setText("Let's Filter");
-        btnLetsFilter.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        btnLetsFilter.setContentAreaFilled(false);
-        btnLetsFilter.setFocusPainted(false);
-        btnLetsFilter.setOpaque(true);
-        btnLetsFilter.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLetsFilterActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnLetsFilter, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 220, 290, 50));
-
-        btnOutPutSelection.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnOutPutSelection.setText("Output VCF file");
-        btnOutPutSelection.setFocusPainted(false);
-        btnOutPutSelection.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnOutPutSelectionActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnOutPutSelection, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 140, 201, 40));
-
-        btnAnnFileSelection.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnAnnFileSelection.setText("Input VCF file");
-        btnAnnFileSelection.setFocusPainted(false);
-        btnAnnFileSelection.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAnnFileSelectionActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnAnnFileSelection, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 80, 200, 40));
-
-        btnFilterFileSelection.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnFilterFileSelection.setText("Filteration order file");
-        btnFilterFileSelection.setFocusPainted(false);
-        btnFilterFileSelection.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnFilterFileSelectionActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnFilterFileSelection, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 20, 201, 40));
-
-        btnFilterBuilder.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnFilterBuilder.setText("Create / edit filters...");
-        btnFilterBuilder.setToolTipText("Build the filter steps in a simple window and save them as a filtration order file.");
-        btnFilterBuilder.setFocusPainted(false);
-        btnFilterBuilder.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnFilterBuilderActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnFilterBuilder, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 20, 180, 40));
-
-        textArea.setEditable(false);
-        textArea.setBackground(new java.awt.Color(255, 255, 255));
-        textArea.setColumns(20);
-        textArea.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        textArea.setForeground(new java.awt.Color(51, 51, 51));
-        textArea.setLineWrap(true);
-        textArea.setRows(5);
-        textArea.setWrapStyleWord(true);
-        textArea.setBorder(javax.swing.BorderFactory.createCompoundBorder());
-        textArea.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseReleased(java.awt.event.MouseEvent evt) {
-                textAreaMouseReleased(evt);
-            }
-        });
-        scrollTextArea.setViewportView(textArea);
-
-        pnlMain.add(scrollTextArea, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 323, 703, 220));
-
-        lbl123VCF1.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lbl123VCF1.setForeground(new java.awt.Color(51, 51, 51));
-        lbl123VCF1.setText("Step 3:");
-        pnlMain.add(lbl123VCF1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 140, -1, 40));
-
-        lbl123VCF3.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lbl123VCF3.setForeground(new java.awt.Color(51, 51, 51));
-        lbl123VCF3.setText("Step 2:");
-        pnlMain.add(lbl123VCF3, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 80, -1, 40));
-
-        chkboxRemoveVariants.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        chkboxRemoveVariants.setForeground(new java.awt.Color(51, 51, 51));
-        chkboxRemoveVariants.setSelected(true);
-        chkboxRemoveVariants.setText("Remove filtered variants");
-        chkboxRemoveVariants.setToolTipText("If it's unchecked, filtered variants will get tagged at the filter field in the output file.");
-        chkboxRemoveVariants.setContentAreaFilled(false);
-        pnlMain.add(chkboxRemoveVariants, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 180, -1, 30));
-
-        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/pkg123vcf/logoBuiltIn.png"))); // NOI18N
-        jLabel2.setToolTipText("Check for updates here...");
-        jLabel2.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jLabel2MouseClicked(evt);
-            }
-        });
-        pnlMain.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 0, 220, 200));
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(51, 51, 51));
-        jLabel1.setText("v1.0");
-        pnlMain.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(680, 170, -1, -1));
-
-        chkboxMakeTSV.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        chkboxMakeTSV.setForeground(new java.awt.Color(51, 51, 51));
-        chkboxMakeTSV.setSelected(true);
-        chkboxMakeTSV.setText("Generate tab-delimited files of survived variants");
-        chkboxMakeTSV.setToolTipText("TSV files include general TSV file and same feature variants which will be generated if a BED filter is defined in the filter orders file.");
-        chkboxMakeTSV.setContentAreaFilled(false);
-        pnlMain.add(chkboxMakeTSV, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 200, -1, 30));
-
-        btnStop.setBackground(new java.awt.Color(204, 204, 204));
-        btnStop.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        btnStop.setText("Stop");
-        btnStop.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        btnStop.setContentAreaFilled(false);
-        btnStop.setEnabled(false);
-        btnStop.setFocusPainted(false);
-        btnStop.setOpaque(true);
-        btnStop.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnStopActionPerformed(evt);
-            }
-        });
-        pnlMain.add(btnStop, new org.netbeans.lib.awtextra.AbsoluteConstraints(320, 240, 60, 30));
-
-        lbl123VCF4.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lbl123VCF4.setForeground(new java.awt.Color(51, 51, 51));
-        lbl123VCF4.setText("Step 1:");
-        pnlMain.add(lbl123VCF4, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 20, -1, 40));
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlMain, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlMain, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-
-        setSize(new java.awt.Dimension(739, 593));
-        setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
-
+    // -------------------------------------------------------------- state
     File annotatedFile;
     File outFile;
     String lastDirectory;
     BufferedReader reader;
     PositionTrackingInputStream posTrackInputStream;
-    boolean atEOF = false;
+    volatile boolean atEOF = false;
     long fileLength;
     File filterOrderFile;
     VcfFilter[] filters;
     LinkedList<String> listOfAnnotations;
     LinkedList<Sample> samples;
     LinkedList<String> headerVCF;
-    javax.swing.JProgressBar progBar = new javax.swing.JProgressBar();
     LinkedList<String> listOfAnnotsForTSV;
     BufferedWriter streamTSV;
     Thread mainThread;
     volatile boolean stopRequested = false;
+
+    public MainWindow() {
+        initComponents();
+        refreshFileCards();
+    }
+
+    // ================================================================= UI
+
+    private void initComponents() {
+        setTitle("123VCF");
+        setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("Logo.png")));
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(Ui.BACKGROUND);
+        root.add(buildHeader(), BorderLayout.NORTH);
+
+        tabs.setFont(Ui.font(Font.BOLD, 13.5f));
+        tabs.putClientProperty("JTabbedPane.tabAreaInsets", new Insets(0, 18, 0, 0));
+        tabs.putClientProperty("JTabbedPane.showContentSeparator", Boolean.TRUE);
+        tabs.addTab("Filter", buildFilterTab());
+        tabs.addTab("Guide & tutorial", guidePanel);
+        root.add(tabs, BorderLayout.CENTER);
+
+        setContentPane(root);
+        setSize(1080, 740);
+        setMinimumSize(new Dimension(920, 640));
+        setLocationRelativeTo(null);
+    }
+
+    private JPanel buildHeader() {
+        JPanel header = new JPanel(new BorderLayout(14, 0));
+        header.setBackground(Color.WHITE);
+        header.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.BORDER),
+                BorderFactory.createEmptyBorder(12, 20, 12, 20)));
+        JLabel logo = new JLabel(Ui.icon("Logo.png", 52));
+        logo.setToolTipText("Visit the 123VCF website");
+        logo.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        logo.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {openWebsite();}
+        });
+
+        JPanel titles = new JPanel();
+        titles.setOpaque(false);
+        titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
+        JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        titleRow.setOpaque(false);
+        titleRow.add(Ui.label("123VCF", Font.BOLD, 22f, Ui.NAVY));
+        titleRow.add(Box.createHorizontalStrut(8));
+        titleRow.add(Ui.label(VERSION, Font.BOLD, 11f, Ui.RED));
+        titles.add(Ui.leftAligned(titleRow));
+        titles.add(Ui.leftAligned(Ui.label("Filter annotated VCF files in three simple steps", Font.PLAIN, 13f, Ui.MUTED)));
+        JPanel titlesHolder = new JPanel(new GridBagLayout());
+        titlesHolder.setOpaque(false);
+        titlesHolder.add(titles);
+        JPanel west = new JPanel(new BorderLayout(14, 0));
+        west.setOpaque(false);
+        west.add(logo, BorderLayout.WEST);
+        west.add(titlesHolder, BorderLayout.CENTER);
+        header.add(west, BorderLayout.WEST);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        JButton help = Ui.button("How does it work?");
+        help.addActionListener(e -> showGuide(null));
+        JButton site = Ui.button("Website & updates");
+        site.addActionListener(e -> openWebsite());
+        actions.add(help);
+        actions.add(site);
+        JPanel actionsHolder = new JPanel(new GridBagLayout());
+        actionsHolder.setOpaque(false);
+        actionsHolder.add(actions);
+        header.add(actionsHolder, BorderLayout.EAST);
+        return header;
+    }
+
+    private JPanel buildFilterTab() {
+        JPanel tab = new JPanel(new GridBagLayout());
+        tab.setBackground(Ui.BACKGROUND);
+        tab.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+
+        // ---- left column: the three steps, options and the run button
+        JPanel left = new JPanel();
+        left.setOpaque(false);
+        left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
+
+        btnFilterBuilder.setFont(Ui.font(Font.BOLD, 13f));
+        btnFilterBuilder.setToolTipText("Build the filter steps in a simple window and save them as a filter file.");
+        btnFilterBuilder.addActionListener(e -> openFilterBuilder());
+        btnFilterFileSelection.setToolTipText("Use a filter file you made before.");
+        btnFilterFileSelection.addActionListener(e -> chooseFilterFile());
+        cardFilters.addButton(btnFilterBuilder);
+        cardFilters.addButton(btnFilterFileSelection);
+        btnAnnFileSelection.addActionListener(e -> chooseInputFile());
+        cardInput.addButton(btnAnnFileSelection);
+        btnOutPutSelection.addActionListener(e -> chooseOutputFile());
+        cardOutput.addButton(btnOutPutSelection);
+
+        left.add(Ui.leftAligned(cardFilters));
+        left.add(Box.createVerticalStrut(12));
+        left.add(Ui.leftAligned(cardInput));
+        left.add(Box.createVerticalStrut(12));
+        left.add(Ui.leftAligned(cardOutput));
+        left.add(Box.createVerticalStrut(12));
+        left.add(Ui.leftAligned(buildOptionsCard()));
+        left.add(Box.createVerticalStrut(16));
+
+        JPanel runRow = new JPanel(new BorderLayout(10, 0));
+        runRow.setOpaque(false);
+        btnLetsFilter.setFont(Ui.font(Font.BOLD, 17f));
+        btnLetsFilter.setPreferredSize(new Dimension(200, 48));
+        btnLetsFilter.addActionListener(e -> startFiltering());
+        btnStop.setPreferredSize(new Dimension(90, 48));
+        btnStop.setEnabled(false);
+        btnStop.setToolTipText("Stop the running filtration.");
+        btnStop.addActionListener(e -> stopFiltering());
+        runRow.add(btnLetsFilter, BorderLayout.CENTER);
+        runRow.add(btnStop, BorderLayout.EAST);
+        runRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        left.add(Ui.leftAligned(runRow));
+        left.add(Box.createVerticalGlue());
+
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0; c.gridy = 0; c.weightx = 0; c.weighty = 1;
+        c.fill = GridBagConstraints.BOTH;
+        c.insets = new Insets(0, 0, 0, 16);
+        left.setPreferredSize(new Dimension(450, 10));
+        left.setMinimumSize(new Dimension(420, 10));
+        tab.add(left, c);
+
+        // ---- right column: progress and results
+        c.gridx = 1; c.weightx = 1;
+        c.insets = new Insets(0, 0, 0, 0);
+        tab.add(buildResultsCard(), c);
+        return tab;
+    }
+
+    private JPanel buildOptionsCard() {
+        Ui.Card card = new Ui.Card(null);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.add(Ui.leftAligned(Ui.label("Options", Font.BOLD, 14f, Ui.TEXT)));
+        card.add(Box.createVerticalStrut(6));
+        chkboxRemoveVariants.setOpaque(false);
+        chkboxRemoveVariants.setToolTipText("If unchecked, every variant is written and the FILTER column says which step removed it.");
+        chkboxMakeTSV.setOpaque(false);
+        chkboxMakeTSV.setToolTipText("Writes a .txt table of the kept variants (and a same-feature table when a BED step is used).");
+        card.add(Ui.leftAligned(chkboxRemoveVariants));
+        card.add(Ui.leftAligned(Ui.label("      Unchecked: keep all, and label the failed step in FILTER.",
+                Font.PLAIN, 11.5f, Ui.MUTED)));
+        card.add(Box.createVerticalStrut(4));
+        card.add(Ui.leftAligned(chkboxMakeTSV));
+        card.add(Ui.leftAligned(Ui.label("      Easy to open in Excel or R.",
+                Font.PLAIN, 11.5f, Ui.MUTED)));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
+        return card;
+    }
+
+    private JPanel buildResultsCard() {
+        Ui.Card card = new Ui.Card(new BorderLayout(0, 10));
+        JPanel top = new JPanel(new BorderLayout(0, 8));
+        top.setOpaque(false);
+        JPanel titleRow = new JPanel(new BorderLayout());
+        titleRow.setOpaque(false);
+        titleRow.add(Ui.label("Results", Font.BOLD, 15f, Ui.TEXT), BorderLayout.WEST);
+        statusLabel.setFont(Ui.font(Font.PLAIN, 12f));
+        statusLabel.setForeground(Ui.MUTED);
+        titleRow.add(statusLabel, BorderLayout.EAST);
+        top.add(titleRow, BorderLayout.NORTH);
+        progBar.setStringPainted(true);
+        progBar.setString(READY_TEXT);
+        progBar.setFont(Ui.font(Font.BOLD, 12f));
+        progBar.setPreferredSize(new Dimension(10, 26));
+        top.add(progBar, BorderLayout.SOUTH);
+        card.add(top, BorderLayout.NORTH);
+
+        textArea.setEditable(false);
+        textArea.setLineWrap(true);
+        textArea.setWrapStyleWord(true);
+        textArea.setFont(Ui.mono(13f));
+        textArea.setForeground(Ui.TEXT);
+        textArea.setBackground(Ui.SUBTLE_FILL);
+        textArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        textArea.setText(welcomeText());
+        JPopupMenu popup = new JPopupMenu();
+        JMenuItem menuCopy = new JMenuItem("Copy selected text", Ui.icon("copy.png", 15));
+        menuCopy.addActionListener(e -> copyToClipboard(textArea.getSelectedText()));
+        JMenuItem menuSelectAll = new JMenuItem("Select all");
+        menuSelectAll.addActionListener(e -> textArea.selectAll());
+        popup.add(menuCopy);
+        popup.add(menuSelectAll);
+        textArea.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                if (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt)) {
+                    menuCopy.setEnabled(textArea.getSelectedText() != null);
+                    popup.show(textArea, evt.getX(), evt.getY());
+                }
+            }
+        });
+        JScrollPane scroll = new JScrollPane(textArea);
+        scroll.setBorder(BorderFactory.createLineBorder(Ui.BORDER));
+        card.add(scroll, BorderLayout.CENTER);
+
+        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        bottom.setOpaque(false);
+        btnCopyLog.addActionListener(e -> copyToClipboard(textArea.getText()));
+        btnOpenFolder.setEnabled(false);
+        btnOpenFolder.addActionListener(e -> openOutputFolder());
+        bottom.add(btnCopyLog);
+        bottom.add(btnOpenFolder);
+        card.add(bottom, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private static String welcomeText() {
+        return "Welcome to 123VCF!\n\n"
+                + "1. Filter steps   - click \"Create / edit filters...\" to build\n"
+                + "                    them, or choose an existing filter file.\n"
+                + "2. Input VCF file - choose your annotated VCF.\n"
+                + "3. Output file    - choose where to save the result.\n\n"
+                + "Then press \"Let's Filter\". A summary of how many variants\n"
+                + "survived each step will appear here.\n\n"
+                + "New to 123VCF? Open the \"Guide & tutorial\" tab for a\n"
+                + "step-by-step walkthrough.";
+    }
+
+    /** One of the three numbered step cards on the left. */
+    private static class StepCard extends Ui.Card {
+        private final Ui.StepBadge badge;
+        private final JLabel valueLabel = new JLabel();
+        private final JLabel detailLabel = new JLabel();
+        private final String hint;
+        private final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+
+        StepCard(int number, String title, String hint) {
+            super(new BorderLayout(12, 0));
+            this.hint = hint;
+            badge = new Ui.StepBadge(number);
+            JPanel badgeHolder = new JPanel(new BorderLayout());
+            badgeHolder.setOpaque(false);
+            badgeHolder.add(badge, BorderLayout.NORTH);
+            add(badgeHolder, BorderLayout.WEST);
+
+            JPanel body = new JPanel();
+            body.setOpaque(false);
+            body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+            body.add(Ui.leftAligned(Ui.label(title, Font.BOLD, 14.5f, Ui.TEXT)));
+            body.add(Box.createVerticalStrut(3));
+            valueLabel.setFont(Ui.font(Font.BOLD, 13f));
+            detailLabel.setFont(Ui.font(Font.PLAIN, 11.5f));
+            detailLabel.setForeground(Ui.MUTED);
+            body.add(Ui.leftAligned(valueLabel));
+            body.add(Ui.leftAligned(detailLabel));
+            body.add(Box.createVerticalStrut(9));
+            buttons.setOpaque(false);
+            body.add(Ui.leftAligned(buttons));
+            add(body, BorderLayout.CENTER);
+            setChosen(null, null);
+        }
+
+        void addButton(JButton b) {
+            if (buttons.getComponentCount() > 0) {buttons.add(Box.createHorizontalStrut(8));}
+            buttons.add(b);
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
+        }
+
+        void setChosen(File file, String extra) {
+            badge.setDone(file != null);
+            if (file == null) {
+                valueLabel.setText("Nothing chosen yet");
+                valueLabel.setForeground(Ui.MUTED);
+                detailLabel.setText(hint);
+            } else {
+                valueLabel.setText(file.getName() + (extra == null ? "" : "   ·  " + extra));
+                valueLabel.setForeground(Ui.TEXT);
+                detailLabel.setText(file.getAbsoluteFile().getParent() == null ? " " : file.getAbsoluteFile().getParent());
+            }
+            String tip = file == null ? null : file.getAbsolutePath();
+            valueLabel.setToolTipText(tip);
+            detailLabel.setToolTipText(tip);
+        }
+    }
+
+    // ===================================================== file choosing
+
+    private JFileChooser fileChooser(String title) {
+        JFileChooser fc = lastDirectory == null ? new JFileChooser() : new JFileChooser(lastDirectory);
+        fc.setDialogTitle(title);
+        fc.setMultiSelectionEnabled(false);
+        return fc;
+    }
+
+    private void chooseFilterFile() {
+        JFileChooser fc = fileChooser("Open a filter file");
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            filterOrderFile = fc.getSelectedFile();
+            lastDirectory = filterOrderFile.getParent();
+            refreshFileCards();
+        }
+    }
+
+    private void chooseInputFile() {
+        JFileChooser fc = fileChooser("Open a VCF file");
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            annotatedFile = fc.getSelectedFile();
+            lastDirectory = annotatedFile.getParent();
+            refreshFileCards();
+        }
+    }
+
+    private void chooseOutputFile() {
+        JFileChooser fc = fileChooser("Choose where to save the filtered variants");
+        if (outFile != null) {
+            fc.setSelectedFile(outFile);
+        } else if (annotatedFile != null) {
+            String base = annotatedFile.getName().replaceAll("(?i)(\\.vcf)?(\\.gz|\\.bz2|\\.zip)?$", "");
+            fc.setSelectedFile(new File(fc.getCurrentDirectory(), base + "_filtered.vcf"));
+        }
+        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            outFile = fc.getSelectedFile();
+            String name = outFile.getName().toLowerCase();
+            if (!name.endsWith(".txt") && !name.endsWith(".vcf") && !name.endsWith(".vcf.bz2") && !name.endsWith(".vcf.gz")) {
+                outFile = new File(outFile.getAbsolutePath() + ".vcf");
+            }
+            lastDirectory = outFile.getParent();
+            refreshFileCards();
+        }
+    }
+
+    private void openFilterBuilder() {
+        FilterBuilderDialog dialog = new FilterBuilderDialog(this, annotatedFile, filterOrderFile, lastDirectory, file -> {
+            filterOrderFile = file;
+            lastDirectory = file.getParent();
+            statusLabel.setText("Filter file saved and selected");
+        });
+        dialog.setVisible(true);
+        refreshFileCards();
+    }
+
+    private void refreshFileCards() {
+        cardFilters.setChosen(filterOrderFile, filterOrderFile == null ? null : describeFilterFile(filterOrderFile));
+        cardInput.setChosen(annotatedFile, annotatedFile == null ? null : humanSize(annotatedFile.length()));
+        cardOutput.setChosen(outFile, outFile != null && outFile.exists() ? "exists, will be replaced" : null);
+    }
+
+    private static String describeFilterFile(File f) {
+        int steps = 0;
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (!line.trim().isEmpty() && !line.startsWith("#")) {steps++;}
+            }
+        } catch (IOException e) {
+            return "can't be read";
+        }
+        return steps == 1 ? "1 step" : steps + " steps";
+    }
+
+    private static String humanSize(long bytes) {
+        if (bytes < 1024) {return bytes + " B";}
+        if (bytes < 1024 * 1024) {return String.format("%.1f KB", bytes / 1024.0);}
+        if (bytes < 1024L * 1024 * 1024) {return String.format("%.1f MB", bytes / (1024.0 * 1024));}
+        return String.format("%.2f GB", bytes / (1024.0 * 1024 * 1024));
+    }
+
+    // ===================================================== small helpers
+
+    private void copyToClipboard(String text) {
+        if (text == null || text.isEmpty()) {return;}
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+        statusLabel.setText("Copied to the clipboard");
+    }
+
+    private void openWebsite() {
+        try {
+            Desktop.getDesktop().browse(java.net.URI.create(WEBSITE));
+        } catch (IOException | UnsupportedOperationException ex) {
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    private void openOutputFolder() {
+        File dir = outFile == null ? null : outFile.getAbsoluteFile().getParentFile();
+        if (dir == null) {return;}
+        try {
+            Desktop.getDesktop().open(dir);
+        } catch (IOException | UnsupportedOperationException ex) {
+            JOptionPane.showMessageDialog(this, "The folder couldn't be opened:\n" + dir.getAbsolutePath(), "Open folder", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    /** Shows the Guide tab, scrolled to a section (or the top when null). */
+    public void showGuide(String section) {
+        tabs.setSelectedComponent(guidePanel);
+        guidePanel.showSection(section);
+    }
+
+    /** Handles the "app:" links in the guide, such as app:builder. */
+    private void handleGuideAction(String action) {
+        switch (action) {
+            case "builder":
+                tabs.setSelectedIndex(0);
+                openFilterBuilder();
+                break;
+            case "filter":
+                tabs.setSelectedIndex(0);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // ============================================================ running
+
+    private void setRunning(boolean running) {
+        btnLetsFilter.setEnabled(!running);
+        btnLetsFilter.setText(running ? "Filtering..." : "Let's Filter");
+        btnStop.setEnabled(running);
+        btnFilterBuilder.setEnabled(!running);
+        btnFilterFileSelection.setEnabled(!running);
+        btnAnnFileSelection.setEnabled(!running);
+        btnOutPutSelection.setEnabled(!running);
+        if (running) {btnOpenFolder.setEnabled(false);}
+    }
+
+    private void startFiltering() {
+        if (filterOrderFile == null) {
+            JOptionPane.showMessageDialog(this, "Step 1 is missing: create the filter steps or choose a filter file.", "Filter steps needed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (annotatedFile == null) {
+            JOptionPane.showMessageDialog(this, "Step 2 is missing: choose the input VCF file.", "Input file needed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (outFile == null) {
+            JOptionPane.showMessageDialog(this, "Step 3 is missing: choose where to save the output file.", "Output file needed", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (outFile.getAbsoluteFile().equals(annotatedFile.getAbsoluteFile())) {
+            JOptionPane.showMessageDialog(this, "The output file can't be the same as the input file.", "Output file", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (outFile.exists() && JOptionPane.showConfirmDialog(this, outFile.getName() + " already exists. Replace it?",
+                "Replace output file", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        textArea.setText("");
+        statusLabel.setText(" ");
+        progBar.setValue(0);
+        progBar.setString("Starting...");
+        stopRequested = false;
+        atEOF = false;
+        setRunning(true);
+        mainThread = new Thread(this::runFilterProcess, "123VCF-filter");
+        mainThread.start();
+    }
+
+    private void stopFiltering() {
+        int dialogResult = JOptionPane.showConfirmDialog(this, "Do you want to stop the process?\nThe output file will be incomplete.", "Stop?", JOptionPane.YES_NO_OPTION);
+        if (dialogResult != JOptionPane.YES_OPTION) {return;}
+        stopRequested = true;
+        btnStop.setEnabled(false);
+        progBar.setString("Stopping...");
+    }
+
+    /** Called on the filter thread when it ends, whatever the reason. */
+    private void finishRun(boolean success) {
+        SwingUtilities.invokeLater(() -> {
+            setRunning(false);
+            refreshFileCards();
+            if (success) {
+                btnOpenFolder.setEnabled(true);
+                statusLabel.setText("Finished");
+            } else if (stopRequested) {
+                statusLabel.setText("Stopped");
+            } else {
+                statusLabel.setText("Not finished - see the message");
+                if (progBar.getString().startsWith("Starting") || progBar.getString().startsWith("Reading")) {
+                    progBar.setValue(0);
+                    progBar.setString(READY_TEXT);
+                }
+            }
+        });
+    }
 
     public int getProgress() {
         if (atEOF) {return 100;}
@@ -252,58 +601,17 @@ public class MainWindow extends javax.swing.JFrame {
         return (int) (((float) bytesRead / fileLength) * 100);
     }
 
-    public void resetVariables(int type) {
-        reader = null;
-        btnLetsFilter.setEnabled(true);
-        btnStop.setEnabled(false);
-        btnStop.setBackground(new Color(204, 204, 204));
-        if (type == 1) {
-            annotatedFile = null;
-            outFile = null;
-            filterOrderFile = null;
-        }
-    }
-
-    public void resetVisualContent(int type) {
-        pnlMain.remove(progBar);
-        textArea.setText("");
-        atEOF = false;
-        if (type == 1) {
-            progBar.setStringPainted(true);
-            progBar.setFont(new java.awt.Font("Segoe UI", 1, 16));
-            pnlMain.add(progBar, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 285, 690, 35));
-            javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-            getContentPane().setLayout(layout);
-            layout.setHorizontalGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(pnlMain, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
-            layout.setVerticalGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(pnlMain, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
-            setSize(new java.awt.Dimension(739, 593));
-            setLocationRelativeTo(null);
-        }
-        pnlMain.revalidate();
-        pnlMain.repaint();
-    }
-
-    private void btnAnnFileSelectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAnnFileSelectionActionPerformed
-        JFileChooser fileChooser;
-        if (lastDirectory == null) {fileChooser = new JFileChooser();} else {fileChooser = new JFileChooser(lastDirectory);}
-        fileChooser.setMultiSelectionEnabled(false);
-        fileChooser.setDialogTitle("Open a VCF file");
-        if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-            annotatedFile = fileChooser.getSelectedFile();
-            lastDirectory = annotatedFile.getParent();
-        }
-    }//GEN-LAST:event_btnAnnFileSelectionActionPerformed
-
     public boolean validateVcfHeader(BufferedReader inputReader) throws IOException {
         headerVCF = new LinkedList<>();
         listOfAnnotations = new LinkedList<>();
+        samples = null;
         String line;
         while ((line = inputReader.readLine()) != null && line.startsWith("#")) {
             headerVCF.add(line);
             if (!line.startsWith("##")) {
                 String[] aLineBeforeFirstOneComponents = line.split("\t");
                 if (aLineBeforeFirstOneComponents.length < 8) {
-                    JOptionPane.showMessageDialog(null, "The input variants file isn't in the standard VCF format.", "Error", JOptionPane.OK_OPTION);
+                    JOptionPane.showMessageDialog(this, "The input variants file isn't in the standard VCF format.", "Error", JOptionPane.ERROR_MESSAGE);
                     return false;
                 }
                 samples = new LinkedList<>();
@@ -318,15 +626,15 @@ public class MainWindow extends javax.swing.JFrame {
             else if (line.toUpperCase().startsWith("##FORMAT=<ID=")) {listOfAnnotations.add("FORMAT" + line.substring(13, line.indexOf(",")));}
         }
         if (headerVCF.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "The input file appears to be empty or not a VCF file.", "Error", JOptionPane.OK_OPTION);
+            JOptionPane.showMessageDialog(this, "The input file appears to be empty or not a VCF file.", "Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
         if (samples == null) {
-            JOptionPane.showMessageDialog(null, "The input VCF file is missing the column header line (#CHROM POS ...).", "Error", JOptionPane.OK_OPTION);
+            JOptionPane.showMessageDialog(this, "The input VCF file is missing the column header line (#CHROM POS ...).", "Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
         if (!headerVCF.get(0).toLowerCase().startsWith("##fileformat=vcf")) {
-            JOptionPane.showMessageDialog(null, "It seems that the input variants are not in the standard VCF format.", "Error", JOptionPane.OK_OPTION);
+            JOptionPane.showMessageDialog(this, "It seems that the input variants are not in the standard VCF format.", "Error", JOptionPane.ERROR_MESSAGE);
             return false;
         }
         return true;
@@ -339,7 +647,7 @@ public class MainWindow extends javax.swing.JFrame {
         } else {
             outTSVname = outFile.getName().replaceAll("\\.vcf\\.gz$|\\.vcf\\.bz2$|\\.vcf$", "_SameFeatureVariants.txt");
         }
-        OutputStream gStream = new FileOutputStream(outFile.getParent() + "/" + outTSVname);
+        OutputStream gStream = new FileOutputStream(new File(outFile.getAbsoluteFile().getParentFile(), outTSVname));
         streamTSV = new BufferedWriter(new OutputStreamWriter(gStream), 32768);
         StringBuilder sb = new StringBuilder(500);
         String[] headerLine = headerVCF.get(headerVCF.size() - 1).split("\t");
@@ -362,6 +670,7 @@ public class MainWindow extends javax.swing.JFrame {
                 case 4: sb.append("ALT").append("\t"); break;
                 case 5: sb.append("QUAL").append("\t"); break;
                 case 6: sb.append("FILTER").append("\t"); break;
+                default: break;
             }
         }
         listOfAnnotsForTSV = new LinkedList<>();
@@ -424,41 +733,35 @@ public class MainWindow extends javax.swing.JFrame {
 
     private void runFilterProcess() {
         long startTime = System.currentTimeMillis();
-        btnLetsFilter.setEnabled(false);
+        boolean success = false;
         try {
             fileLength = annotatedFile.length();
             String inVcfName = annotatedFile.getName();
             posTrackInputStream = new PositionTrackingInputStream(new FileInputStream(annotatedFile));
             InputStream contentInputStream = posTrackInputStream;
-            if (inVcfName.toLowerCase().endsWith(".gz")) {contentInputStream = new ConcatGZIPInputStream(posTrackInputStream);
-            } else if (inVcfName.toLowerCase().endsWith(".bz2")) {contentInputStream = new BZip2InputStream(posTrackInputStream, false);
-            } else if (inVcfName.toLowerCase().endsWith(".zip")) {contentInputStream = new ZipInputStream(posTrackInputStream);}
-            reader = new BufferedReader(new InputStreamReader(contentInputStream), 32768);
-            btnStop.setEnabled(true);
-            btnStop.setBackground(new Color(255, 153, 153));
-
-            progBar.setStringPainted(true);
-            progBar.setFont(new java.awt.Font("Segoe UI", 1, 16));
-            pnlMain.add(progBar, new org.netbeans.lib.awtextra.AbsoluteConstraints(16, 285, 690, 35));
-            javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-            getContentPane().setLayout(layout);
-            layout.setHorizontalGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(pnlMain, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
-            layout.setVerticalGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING).addComponent(pnlMain, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
-            setSize(new java.awt.Dimension(739, 593));
-            setLocationRelativeTo(null);
-
-            if (!validateVcfHeader(reader)) {resetVariables(1); return;}
-
-            if (samples.size() >= 50 && chkboxMakeTSV.isSelected()) {
-                int result = JOptionPane.showConfirmDialog(null, "There are " + samples.size() + " samples information in the input VCF file.\n"
-                        + "You also enabled 123VCF to make output TSV file. It can really time-consuming. Are you sure?", "Warning", JOptionPane.YES_NO_OPTION);
-                if (result == JOptionPane.NO_OPTION) {
-                    resetVariables(0);
-                    resetVisualContent(0);
+            if (inVcfName.toLowerCase().endsWith(".gz")) {
+                contentInputStream = new ConcatGZIPInputStream(posTrackInputStream);
+            } else if (inVcfName.toLowerCase().endsWith(".bz2")) {
+                contentInputStream = new BZip2InputStream(posTrackInputStream, false);
+            } else if (inVcfName.toLowerCase().endsWith(".zip")) {
+                ZipInputStream zip = new ZipInputStream(posTrackInputStream);
+                if (zip.getNextEntry() == null) {
+                    JOptionPane.showMessageDialog(this, "The zip file is empty.", "Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
+                contentInputStream = zip;
             }
-            if (!processFilterOrders()) {resetVariables(1); return;}
+            reader = new BufferedReader(new InputStreamReader(contentInputStream), 32768);
+            progBar.setString("Reading the VCF header...");
+
+            if (!validateVcfHeader(reader)) {return;}
+
+            if (samples.size() >= 50 && chkboxMakeTSV.isSelected()) {
+                int result = JOptionPane.showConfirmDialog(this, "There are " + samples.size() + " samples in the input VCF file.\n"
+                        + "Creating the TSV tables can be really time-consuming. Continue?", "Warning", JOptionPane.YES_NO_OPTION);
+                if (result != JOptionPane.YES_OPTION) {return;}
+            }
+            if (!processFilterOrders()) {return;}
 
             for (int i = 0; i < filters.length; i++) {
                 VcfFilter current = filters[i];
@@ -466,21 +769,21 @@ public class MainWindow extends javax.swing.JFrame {
                     String lastLineOfHeader = headerVCF.get(headerVCF.size() - 1);
                     String[] elements = lastLineOfHeader.split("\t");
                     if (!elements[5].toUpperCase().trim().equals("QUAL")) {
-                        JOptionPane.showMessageDialog(null, current.getFilterName() + ", this annotation doesn't exist in the VCF file fields.\nIt seems that the input file isn't in VCF format.", "Error", JOptionPane.OK_OPTION);
-                        resetVariables(1); return;}
+                        JOptionPane.showMessageDialog(this, current.getFilterName() + ", this annotation doesn't exist in the VCF file fields.\nIt seems that the input file isn't in VCF format.", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                 } else if (current.getFilterNameUpperCase().equals("BED")) {
                     String lastLineOfHeader = headerVCF.get(headerVCF.size() - 1);
                     String[] elements = lastLineOfHeader.split("\t");
                     if (!elements[1].toUpperCase().trim().equals("POS")) {
-                        JOptionPane.showMessageDialog(null, current.getFilterName() + ", this annotation doesn't exist in the VCF file fields.\nIt seems that the input file isn't in VCF format.", "Error", JOptionPane.OK_OPTION);
-                        resetVariables(1); return;}
+                        JOptionPane.showMessageDialog(this, current.getFilterName() + ", this annotation doesn't exist in the VCF file fields.\nIt seems that the input file isn't in VCF format.", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                 } else if (!listOfAnnotations.contains(current.getFilterName()) && !listOfAnnotations.contains(current.getFilterNameUpperCase())) {
-                    JOptionPane.showMessageDialog(null, current.getFilterName() + ", this annotation doesn't exist in the VCF file based on the VCF header.", "Error", JOptionPane.OK_OPTION);
-                    resetVariables(1); return;}
-            }
-
-            if (progBar.getString().equals("All the processes finished successfully!") || progBar.getString().startsWith("Filtration process")) {
-                resetVisualContent(1);
+                    JOptionPane.showMessageDialog(this, "Step " + (i + 1) + " uses \"" + current.getFilterName() + "\", but this annotation isn't defined in the header of the VCF file.\n"
+                            + "Check its spelling (it is case-sensitive), or open the Filter Builder and read the annotations from this VCF.", "Unknown annotation", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
             }
 
             String nameOut = outFile.getName().toLowerCase();
@@ -508,7 +811,7 @@ public class MainWindow extends javax.swing.JFrame {
                 boolean tsv = chkboxMakeTSV.isSelected();
                 if (tsv) {
                     if (!writeTsvHeader(1)) {
-                        JOptionPane.showMessageDialog(null, "A problem in writing TSV file occured.", "Error", JOptionPane.OK_OPTION);
+                        JOptionPane.showMessageDialog(this, "A problem in writing TSV file occured.", "Error", JOptionPane.ERROR_MESSAGE);
                         return;
                     }
                 }
@@ -521,8 +824,9 @@ public class MainWindow extends javax.swing.JFrame {
                     if (count % 5000 == 0) {int s = getProgress(); progBar.setValue(s); progBar.setString("Filtration process..." + s + "%");}
                     VcfVariant v = new VcfVariant(line);
                     if (!v.isTrueVCFVariant()) {
-                        JOptionPane.showMessageDialog(null, "A variant found that isn't in the standard VCF format.", "Error", JOptionPane.OK_OPTION);
-                        resetVisualContent(0); resetVariables(1); return;}
+                        JOptionPane.showMessageDialog(this, "Variant number " + count + " isn't in the standard VCF format (it has fewer than 9 columns).", "Error", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
                     VcfFilter barrierFilter = new VcfFilter();
                     boolean removeFlag = false;
                     for (int i = 0; i < filters.length; i++) {
@@ -545,7 +849,7 @@ public class MainWindow extends javax.swing.JFrame {
                             sb = new StringBuilder(500);
                             if (tsv) {
                                 if (!writeVariantToTsv(v)) {
-                                    JOptionPane.showMessageDialog(null, "A problem in writing TSV file occured.", "Error", JOptionPane.OK_OPTION);
+                                    JOptionPane.showMessageDialog(this, "A problem in writing TSV file occured.", "Error", JOptionPane.ERROR_MESSAGE);
                                     return;
                                 }
                             }
@@ -563,7 +867,7 @@ public class MainWindow extends javax.swing.JFrame {
                     } else if (!removeFlag) {
                         if (tsv) {
                             if (!writeVariantToTsv(v)) {
-                                JOptionPane.showMessageDialog(null, "A problem in writing TSV file occured.", "Error", JOptionPane.OK_OPTION);
+                                JOptionPane.showMessageDialog(this, "A problem in writing TSV file occured.", "Error", JOptionPane.ERROR_MESSAGE);
                                 return;
                             }
                         }
@@ -573,6 +877,12 @@ public class MainWindow extends javax.swing.JFrame {
                         sb = new StringBuilder(500);
                     }
                 }
+                if (stopRequested) {
+                    if (tsv) {streamTSV.close();}
+                    progBar.setString("Stopped by user - the output files are incomplete");
+                    textArea.append("\n################\nStopped by user after " + count + " variants. The output files are incomplete.");
+                    return;
+                }
                 if (tsv) {
                     streamTSV.close();
                     progBar.setString("Writing same feature variants file...");
@@ -580,47 +890,39 @@ public class MainWindow extends javax.swing.JFrame {
                 }
                 atEOF = true;
                 progBar.setValue(getProgress());
-                progBar.setString("All the processes finished successfully!");
+                progBar.setString(DONE_TEXT);
                 textArea.append("\n################\nAll Variants: " + count);
                 for (int i = 0; i < filters.length; i++) {
                     VcfFilter filter = filters[i];
-                    String remainedVarsText = "";
+                    String remainedVarsText;
                     if (statsVars[i] > 1) {remainedVarsText = " variants are survived after this filter.";}
-                    else if (statsVars[i] <= 1) {remainedVarsText = " variant is survived after this filter.";}
+                    else {remainedVarsText = " variant is survived after this filter.";}
                     textArea.append("\n" + (i + 1) + "- " + filter.getFilterName() + ": " + statsVars[i] + remainedVarsText);
                 }
-                reader.close();
             }
             long end = System.currentTimeMillis();
             float sec = (end - startTime) / 1000F;
             textArea.append("\n################\nAll the processes have done in " + sec + " seconds");
-            resetVariables(1);
-        } catch (IOException ex) {Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);}
-        catch (Exception ex) {Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);}
+            success = true;
+        } catch (Exception ex) {
+            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);
+            textArea.append("\n\nThe filtration stopped because of an error:\n" + ex);
+            progBar.setString("Stopped because of an error");
+        } finally {
+            if (reader != null) {
+                try {reader.close();} catch (IOException ignored) {}
+                reader = null;
+            }
+            finishRun(success);
+        }
     }
-
-    private void btnLetsFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLetsFilterActionPerformed
-        if (filterOrderFile == null) {JOptionPane.showMessageDialog(null, "Select user defined filteration order file and then filter again.", "Error", JOptionPane.OK_OPTION);
-            return;}
-        if (annotatedFile == null) {JOptionPane.showMessageDialog(null, "Select an annotated VCF file and then filter again.", "Error", JOptionPane.OK_OPTION);
-            return;}
-        if (outFile == null) {JOptionPane.showMessageDialog(null, "Specify the output VCF file.", "Error", JOptionPane.OK_OPTION);
-            return;}
-        textArea.setText("");
-        pnlMain.remove(progBar);
-        pnlMain.revalidate();
-        pnlMain.repaint();
-        stopRequested = false;
-        mainThread = new Thread(this::runFilterProcess);
-        mainThread.start();
-    }//GEN-LAST:event_btnLetsFilterActionPerformed
 
     public void writeSameFeatureVariants() throws IOException {
         for (int i = 0; i < filters.length; i++) {
             String fName = filters[i].getFilterNameUpperCase();
             if (fName.equals("BED")) {
                 if (filters[i].getFilterOperator().equals("exclude")) {
-                    JOptionPane.showMessageDialog(null, "As the operator of BED-based filter is \"exclude\" same feature variants file will not be generated.", "Error", JOptionPane.OK_OPTION);
+                    JOptionPane.showMessageDialog(this, "As the operator of BED-based filter is \"exclude\" same feature variants file will not be generated.", "Note", JOptionPane.INFORMATION_MESSAGE);
                     return;
                 }
                 String[] chrBED = filters[i].getChrNamesBED();
@@ -638,9 +940,9 @@ public class MainWindow extends javax.swing.JFrame {
                         }
                     }
                 }
+                streamTSV.close();
             }
         }
-        streamTSV.close();
     }
 
     public boolean processFilterOrders() throws IOException {
@@ -651,38 +953,38 @@ public class MainWindow extends javax.swing.JFrame {
             while ((line = filterOrderReader.readLine()) != null) {
                 if (line.startsWith("#") || line.trim().length() == 0) {continue;}
                 String[] whole = line.split("==");
-                if (whole.length != 2) {JOptionPane.showMessageDialog(null, "Each filter should be defined in 2 sections separated by \"==\" characters.", "Error", JOptionPane.OK_OPTION);
+                if (whole.length != 2) {JOptionPane.showMessageDialog(this, "Each filter should be defined in 2 sections separated by \"==\" characters.", "Error", JOptionPane.ERROR_MESSAGE);
                     return false;}
                 String[] basics = whole[0].split(",");
-                if (basics.length != 3) {JOptionPane.showMessageDialog(null, "The first section of filter definition should be contain 3 parts separated by \",\" character.", "Error", JOptionPane.OK_OPTION);
+                if (basics.length != 3) {JOptionPane.showMessageDialog(this, "The first section of filter definition should be contain 3 parts separated by \",\" character.", "Error", JOptionPane.ERROR_MESSAGE);
                     return false;}
                 String filterName = basics[0].trim();
                 int scenario = checkFilterScenario(basics[1].trim());
-                if (scenario == -1) {JOptionPane.showMessageDialog(null, "User defined filter type can be \"text_exact\" or \"text_contain\" or \"numeric\". Nothing else.\nCorrect the type of \"" + basics[0] + "\" filter then try again.", "Error", JOptionPane.OK_OPTION);
+                if (scenario == -1) {JOptionPane.showMessageDialog(this, "User defined filter type can be \"text_exact\" or \"text_contain\" or \"numeric\". Nothing else.\nCorrect the type of \"" + basics[0] + "\" filter then try again.", "Error", JOptionPane.ERROR_MESSAGE);
                     return false;}
                 if (!basics[2].trim().toLowerCase().equals("exclude") && !basics[2].trim().toLowerCase().equals("include")) {
-                    JOptionPane.showMessageDialog(null, "User defined filter operator can be \"include\" or \"exclude\". Nothing else.\nCorrect the operator of \"" + basics[0] + "\" filter then try again.", "Error", JOptionPane.OK_OPTION);
+                    JOptionPane.showMessageDialog(this, "User defined filter operator can be \"include\" or \"exclude\". Nothing else.\nCorrect the operator of \"" + basics[0] + "\" filter then try again.", "Error", JOptionPane.ERROR_MESSAGE);
                     return false;}
                 List<String> userDefinedFilterParameters = new ArrayList<>(Arrays.asList(whole[1].split(",")));
                 userDefinedFilterParameters = removeDuplicates(userDefinedFilterParameters);
                 VcfFilter filter = new VcfFilter(filterName, scenario, basics[2].trim().toLowerCase(), userDefinedFilterParameters, samples);
 
                 if (scenario == 2 && (filter.getFilterName().toUpperCase().equals("FORMATDP") || filter.getFilterName().toUpperCase().equals("FORMATGQ"))) {
-                    if (!filter.validateDpGqScenarios()) {JOptionPane.showMessageDialog(null, "There is a problem in " + filter.getFilterName() + " filter order definition.", "Error", JOptionPane.OK_OPTION);
+                    if (!filter.validateDpGqScenarios()) {JOptionPane.showMessageDialog(this, "There is a problem in " + filter.getFilterName() + " filter order definition.", "Error", JOptionPane.ERROR_MESSAGE);
                         return false;}}
                 if (scenario == 2 && !filter.getFilterNameUpperCase().equals("BED") && !filter.getFilterName().toUpperCase().equals("FORMATDP") && !filter.getFilterName().toUpperCase().equals("FORMATGQ")) {
-                    if (!filter.validateNumericCommands()) {JOptionPane.showMessageDialog(null, "There is a problem in " + basics[0] + " numeric filter user defined actions.\nSolve it and try again.", "Error", JOptionPane.OK_OPTION);
+                    if (!filter.validateNumericCommands()) {JOptionPane.showMessageDialog(this, "There is a problem in " + basics[0] + " numeric filter user defined actions.\nSolve it and try again.", "Error", JOptionPane.ERROR_MESSAGE);
                         return false;}}
                 if (scenario == 2 && filter.getFilterNameUpperCase().equals("BED")) {
                     progBar.setString("Reading the BED file...");
                     if (!filter.validateBedFile(progBar)) {return false;}}
                 if (scenario == 0 && filter.getFilterNameUpperCase().equals("FORMATGT")) {
-                    if (!filter.validateGenotypeScenarios()) {JOptionPane.showMessageDialog(null, "There is a problem in genotype filter order definition.", "Error", JOptionPane.OK_OPTION);
+                    if (!filter.validateGenotypeScenarios()) {JOptionPane.showMessageDialog(this, "There is a problem in genotype filter order definition.", "Error", JOptionPane.ERROR_MESSAGE);
                         return false;}}
                 filterList.add(filter);
             }
             filters = filterList.toArray(new VcfFilter[0]);
-            if (filters.length == 0) {JOptionPane.showMessageDialog(null, "There isn't any defined filter in the filter orders file.", "Error", JOptionPane.OK_OPTION);
+            if (filters.length == 0) {JOptionPane.showMessageDialog(this, "There isn't any defined filter in the filter orders file.", "Error", JOptionPane.ERROR_MESSAGE);
                 return false;}
             return true;
         } catch (FileNotFoundException e) {textArea.append("\nFilters order file error."); return false;}
@@ -704,84 +1006,8 @@ public class MainWindow extends javax.swing.JFrame {
         return -1;
     }
 
-    private void btnOutPutSelectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOutPutSelectionActionPerformed
-        JFileChooser fileChooser;
-        if (lastDirectory == null) {fileChooser = new JFileChooser();
-        } else {fileChooser = new JFileChooser(lastDirectory);}
-        fileChooser.setDialogTitle("Specify a file to save output");
-        int userSelection = fileChooser.showSaveDialog(null);
-        if (userSelection == JFileChooser.APPROVE_OPTION) {
-            outFile = fileChooser.getSelectedFile();
-            if (!outFile.getName().toLowerCase().endsWith(".txt")
-                    && !outFile.getName().toLowerCase().endsWith(".vcf")
-                    && !outFile.getName().toLowerCase().endsWith(".vcf.bz2")
-                    && !outFile.getName().toLowerCase().endsWith(".vcf.gz")) {
-                outFile = new File(outFile.getAbsolutePath() + ".vcf");
-            }
-        }
-    }//GEN-LAST:event_btnOutPutSelectionActionPerformed
-
-    private void btnFilterFileSelectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterFileSelectionActionPerformed
-        JFileChooser fileChooser;
-        if (lastDirectory == null) {fileChooser = new JFileChooser();} else {fileChooser = new JFileChooser(lastDirectory);}
-        fileChooser.setMultiSelectionEnabled(false);
-        fileChooser.setDialogTitle("Open the filtration order text file");
-        if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-            filterOrderFile = fileChooser.getSelectedFile();
-            lastDirectory = filterOrderFile.getParent();
-            btnFilterFileSelection.setToolTipText(filterOrderFile.getAbsolutePath());
-        }
-    }//GEN-LAST:event_btnFilterFileSelectionActionPerformed
-
-    private void btnFilterBuilderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterBuilderActionPerformed
-        FilterBuilderDialog dialog = new FilterBuilderDialog(this, annotatedFile, filterOrderFile, lastDirectory, file -> {
-            filterOrderFile = file;
-            lastDirectory = file.getParent();
-            btnFilterFileSelection.setToolTipText(file.getAbsolutePath());
-            textArea.setText("Filtration order file is ready and selected:\n" + file.getAbsolutePath()
-                    + "\n\nNext: choose the input VCF file (Step 2) and the output file (Step 3), then press \"Let's Filter\".");
-        });
-        dialog.setVisible(true);
-    }//GEN-LAST:event_btnFilterBuilderActionPerformed
-
-    private void btnStopActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStopActionPerformed
-        int dialogResult = JOptionPane.showConfirmDialog(null, "Do you want to stop the process?", "Stop?!", JOptionPane.YES_NO_OPTION);
-        if (dialogResult == JOptionPane.NO_OPTION || dialogResult == JOptionPane.CLOSED_OPTION) {return;}
-        stopRequested = true;
-        mainThread.interrupt();
-        resetVariables(1);
-    }//GEN-LAST:event_btnStopActionPerformed
-
-    private void jLabel2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel2MouseClicked
-        String url_open = "https://sourceforge.net/projects/project123vcf/";
-        try {java.awt.Desktop.getDesktop().browse(java.net.URI.create(url_open));} catch (IOException ex) {
-            Logger.getLogger(MainWindow.class.getName()).log(Level.SEVERE, null, ex);}
-    }//GEN-LAST:event_jLabel2MouseClicked
-
-    private void textAreaMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_textAreaMouseReleased
-        if (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt)) {
-            if (textArea.getSelectedText() != null) {menuCopy.setEnabled(true);} else {menuCopy.setEnabled(false);}
-            jPopupMenu1.show(this.textArea, evt.getX(), evt.getY());
-        }
-    }//GEN-LAST:event_textAreaMouseReleased
-
-    private void menuCopyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuCopyActionPerformed
-        StringSelection stringSelection = new StringSelection(textArea.getSelectedText());
-        Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
-        clipboard.setContents(stringSelection, null);
-    }//GEN-LAST:event_menuCopyActionPerformed
-
     public static void main(String args[]) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Windows".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(MainWindow.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
+        Ui.installLookAndFeel();
         JFrame frame = new JFrame("splashScreen");
         frame.setUndecorated(true);
         frame.setBackground(new Color(0, 0, 0, 0));
@@ -798,30 +1024,9 @@ public class MainWindow extends javax.swing.JFrame {
                 Thread.currentThread().interrupt();
             }
             java.awt.EventQueue.invokeLater(() -> {
-                frame.setVisible(false);
+                frame.dispose();
                 new MainWindow().setVisible(true);
             });
         }).start();
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnAnnFileSelection;
-    private javax.swing.JButton btnFilterBuilder;
-    private javax.swing.JButton btnFilterFileSelection;
-    private javax.swing.JButton btnLetsFilter;
-    private javax.swing.JButton btnOutPutSelection;
-    private javax.swing.JButton btnStop;
-    private javax.swing.JCheckBox chkboxMakeTSV;
-    private javax.swing.JCheckBox chkboxRemoveVariants;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JPopupMenu jPopupMenu1;
-    private javax.swing.JLabel lbl123VCF1;
-    private javax.swing.JLabel lbl123VCF3;
-    private javax.swing.JLabel lbl123VCF4;
-    private javax.swing.JMenuItem menuCopy;
-    private javax.swing.JPanel pnlMain;
-    private javax.swing.JScrollPane scrollTextArea;
-    private javax.swing.JTextArea textArea;
-    // End of variables declaration//GEN-END:variables
 }
