@@ -283,6 +283,7 @@ public class VcfFilter {
         String[] wholeLineVariantElements = variant.getValuesBeforeProcess();
         String targetFormatField = wholeLineVariantElements[positionInFormats];
         String[] partsOfTargetFormat = targetFormatField.split(":");
+        if (positionOfFilterInFormatField >= partsOfTargetFormat.length) {return false;}
         String targetAnnotation = partsOfTargetFormat[positionOfFilterInFormatField].trim().toUpperCase();
         if (targetAnnotation.equals("1/1")
                 || targetAnnotation.equals("1|1")
@@ -312,12 +313,13 @@ public class VcfFilter {
         String[] wholeLineVariantElements = variant.getValuesBeforeProcess();
         String targetFormatField = wholeLineVariantElements[positionInFormats];
         String[] partsOfTargetFormat = targetFormatField.split(":");
+        if (positionOfFilterInFormatField >= partsOfTargetFormat.length) {return false;}
         String targetAnnotation = partsOfTargetFormat[positionOfFilterInFormatField].trim();
         NumericAction na = numericActions[filterOrder];
-        Double value;
+        double value;
         try {
             if (targetAnnotation.trim().length() == 0) {
-                value = null;
+                return false;
             } else {
                 value = Double.valueOf(targetAnnotation);
             }
@@ -340,24 +342,19 @@ public class VcfFilter {
             // text_exact format field annotation (genotype)
             case 0:
                 if (filterNameUpperCase.equals("FORMATGT")) {
-                    int posSampleInVCF = 0;
+                    // every listed sample must have its genotype ("ALL" was expanded during validation)
+                    out = true;
+                    GT_SAMPLES:
                     for (int i = 0; i < sampleNamesToFilterGT.size(); i++) {
                         String sampleNameFromFilterOrder = sampleNamesToFilterGT.get(i);
                         for (int j = 0; j < samples.size(); j++) {
-                            String sampleFromVCF = samples.get(j).getSampleName();
-                            if (sampleNameFromFilterOrder.equals("ALL")) {
-                                sampleNameFromFilterOrder = sampleFromVCF;
-                            }
-                            if (sampleNameFromFilterOrder.toUpperCase().equals(sampleFromVCF.toUpperCase())) {
-                                posSampleInVCF = j + 9;
-                                if (filterGT(input, posSampleInVCF, i)) {
-                                    out = true;
-                                    break;
+                            if (sampleNameFromFilterOrder.equalsIgnoreCase(samples.get(j).getSampleName())) {
+                                if (!filterGT(input, j + 9, i)) {
+                                    out = false;
+                                    break GT_SAMPLES;
                                 }
+                                break;
                             }
-                        }
-                        if (!out) {
-                            break;
                         }
                     }
                     break;
@@ -403,23 +400,22 @@ public class VcfFilter {
             // numeric — DP/GQ format filters
             default:
                 if (filterNameUpperCase.equals("FORMATGQ") || filterNameUpperCase.equals("FORMATDP")) {
-                    int posSampleInVCFrecord = 0;
+                    // every listed sample (or every sample, for "ALL") must meet its condition
+                    out = true;
+                    DPGQ_SAMPLES:
                     for (int i = 0; i < numericActions.length; i++) {
                         String sampleNameFromFilterOrder = numericActions[i].getNumericActionName();
+                        boolean allSamples = sampleNameFromFilterOrder.equals("ALL");
                         for (int j = 0; j < samples.size(); j++) {
-                            String sampleFromVCF = samples.get(j).getSampleName();
-                            if (sampleNameFromFilterOrder.equals("ALL")) {
-                                sampleNameFromFilterOrder = sampleFromVCF;
-                            }
-                            if (sampleNameFromFilterOrder.toUpperCase().equals(sampleFromVCF.toUpperCase())) {
-                                posSampleInVCFrecord = j + 9;
-                                if (filterDPGQ(input, posSampleInVCFrecord, i)) {
-                                    out = true;
-                                    break;
+                            if (allSamples || sampleNameFromFilterOrder.equalsIgnoreCase(samples.get(j).getSampleName())) {
+                                if (!filterDPGQ(input, j + 9, i)) {
+                                    out = false;
+                                    break DPGQ_SAMPLES;
                                 }
+                                if (!allSamples) {break;}
                             }
                         }
-                        if (!out) {break;}}
+                    }
                     break;
                     // BED-based filter
                 } else if (filterNameUpperCase.equals("BED")) {

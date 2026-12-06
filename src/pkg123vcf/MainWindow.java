@@ -51,6 +51,7 @@ public class MainWindow extends javax.swing.JFrame {
         btnOutPutSelection = new javax.swing.JButton();
         btnAnnFileSelection = new javax.swing.JButton();
         btnFilterFileSelection = new javax.swing.JButton();
+        btnFilterBuilder = new javax.swing.JButton();
         scrollTextArea = new javax.swing.JScrollPane();
         textArea = new javax.swing.JTextArea();
         lbl123VCF1 = new javax.swing.JLabel();
@@ -122,6 +123,17 @@ public class MainWindow extends javax.swing.JFrame {
             }
         });
         pnlMain.add(btnFilterFileSelection, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 20, 201, 40));
+
+        btnFilterBuilder.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnFilterBuilder.setText("Create / edit filters...");
+        btnFilterBuilder.setToolTipText("Build the filter steps in a simple window and save them as a filtration order file.");
+        btnFilterBuilder.setFocusPainted(false);
+        btnFilterBuilder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnFilterBuilderActionPerformed(evt);
+            }
+        });
+        pnlMain.add(btnFilterBuilder, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 20, 180, 40));
 
         textArea.setEditable(false);
         textArea.setBackground(new java.awt.Color(255, 255, 255));
@@ -717,8 +729,20 @@ public class MainWindow extends javax.swing.JFrame {
         if (fileChooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
             filterOrderFile = fileChooser.getSelectedFile();
             lastDirectory = filterOrderFile.getParent();
+            btnFilterFileSelection.setToolTipText(filterOrderFile.getAbsolutePath());
         }
     }//GEN-LAST:event_btnFilterFileSelectionActionPerformed
+
+    private void btnFilterBuilderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterBuilderActionPerformed
+        FilterBuilderDialog dialog = new FilterBuilderDialog(this, annotatedFile, filterOrderFile, lastDirectory, file -> {
+            filterOrderFile = file;
+            lastDirectory = file.getParent();
+            btnFilterFileSelection.setToolTipText(file.getAbsolutePath());
+            textArea.setText("Filtration order file is ready and selected:\n" + file.getAbsolutePath()
+                    + "\n\nNext: choose the input VCF file (Step 2) and the output file (Step 3), then press \"Let's Filter\".");
+        });
+        dialog.setVisible(true);
+    }//GEN-LAST:event_btnFilterBuilderActionPerformed
 
     private void btnStopActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStopActionPerformed
         int dialogResult = JOptionPane.showConfirmDialog(null, "Do you want to stop the process?", "Stop?!", JOptionPane.YES_NO_OPTION);
@@ -782,6 +806,7 @@ public class MainWindow extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAnnFileSelection;
+    private javax.swing.JButton btnFilterBuilder;
     private javax.swing.JButton btnFilterFileSelection;
     private javax.swing.JButton btnLetsFilter;
     private javax.swing.JButton btnOutPutSelection;
