@@ -1,0 +1,9 @@
+# NetBeans build output
+/build/
+/dist/
+
+# NetBeans machine-specific settings
+/nbproject/private/
+
+# Claude Code internal tooling
+/.github/modernize/
