@@ -45,6 +45,7 @@ public final class Ui {
     /** Sets up the FlatLaf look and feel, falling back to Nimbus if it isn't available. */
     public static void installLookAndFeel() {
         UIManager.put("Button.arc", 10);
+        UIManager.put("Button.margin", new java.awt.Insets(5, 14, 5, 14));
         UIManager.put("Component.arc", 10);
         UIManager.put("CheckBox.arc", 6);
         UIManager.put("ProgressBar.arc", 10);

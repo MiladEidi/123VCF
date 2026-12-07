@@ -397,7 +397,7 @@ public class VcfFilter {
                     }
                 }
                 break;
-            // numeric — DP/GQ format filters
+            // numeric - DP/GQ format filters
             default:
                 if (filterNameUpperCase.equals("FORMATGQ") || filterNameUpperCase.equals("FORMATDP")) {
                     // every listed sample (or every sample, for "ALL") must meet its condition

@@ -63,7 +63,7 @@ import org.itadaki.bzip2.BZip2OutputStream;
  */
 public class MainWindow extends JFrame {
 
-    private static final String VERSION = "v1.0";
+    private static final String VERSION = "v1.1";
     private static final String WEBSITE = "https://sourceforge.net/projects/project123vcf/";
     private static final String READY_TEXT = "Ready";
     private static final String DONE_TEXT = "All the processes finished successfully!";
@@ -215,30 +215,22 @@ public class MainWindow extends JFrame {
         left.add(Ui.leftAligned(cardOutput));
         left.add(Box.createVerticalStrut(12));
         left.add(Ui.leftAligned(buildOptionsCard()));
-        left.add(Box.createVerticalStrut(16));
-
-        JPanel runRow = new JPanel(new BorderLayout(10, 0));
-        runRow.setOpaque(false);
-        btnLetsFilter.setFont(Ui.font(Font.BOLD, 17f));
-        btnLetsFilter.setPreferredSize(new Dimension(200, 48));
-        btnLetsFilter.addActionListener(e -> startFiltering());
-        btnStop.setPreferredSize(new Dimension(90, 48));
-        btnStop.setEnabled(false);
-        btnStop.setToolTipText("Stop the running filtration.");
-        btnStop.addActionListener(e -> stopFiltering());
-        runRow.add(btnLetsFilter, BorderLayout.CENTER);
-        runRow.add(btnStop, BorderLayout.EAST);
-        runRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
-        left.add(Ui.leftAligned(runRow));
         left.add(Box.createVerticalGlue());
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0; c.gridy = 0; c.weightx = 0; c.weighty = 1;
         c.fill = GridBagConstraints.BOTH;
         c.insets = new Insets(0, 0, 0, 16);
-        left.setPreferredSize(new Dimension(450, 10));
-        left.setMinimumSize(new Dimension(420, 10));
-        tab.add(left, c);
+        // Scrolls only when the window is too short to show every card.
+        JScrollPane leftScroll = new JScrollPane(left,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        leftScroll.setBorder(BorderFactory.createEmptyBorder());
+        leftScroll.setOpaque(false);
+        leftScroll.getViewport().setOpaque(false);
+        leftScroll.getVerticalScrollBar().setUnitIncrement(16);
+        leftScroll.setPreferredSize(new Dimension(440, 10));
+        leftScroll.setMinimumSize(new Dimension(420, 10));
+        tab.add(leftScroll, c);
 
         // ---- right column: progress and results
         c.gridx = 1; c.weightx = 1;
@@ -267,6 +259,24 @@ public class MainWindow extends JFrame {
         return card;
     }
 
+    /** The "Let's Filter" and "Stop" buttons, shown right above the progress bar. */
+    private JPanel buildRunRow() {
+        JPanel runRow = new JPanel(new BorderLayout(10, 0));
+        runRow.setOpaque(false);
+        btnLetsFilter.setFont(Ui.font(Font.BOLD, 17f));
+        btnLetsFilter.setPreferredSize(new Dimension(200, 46));
+        btnLetsFilter.setToolTipText("Run the filter steps on the input file and write the output file.");
+        btnLetsFilter.addActionListener(e -> startFiltering());
+        btnStop.setFont(Ui.font(Font.BOLD, 14f));
+        btnStop.setPreferredSize(new Dimension(110, 46));
+        btnStop.setEnabled(false);
+        btnStop.setToolTipText("Stop the running filtration.");
+        btnStop.addActionListener(e -> stopFiltering());
+        runRow.add(btnLetsFilter, BorderLayout.CENTER);
+        runRow.add(btnStop, BorderLayout.EAST);
+        return runRow;
+    }
+
     private JPanel buildResultsCard() {
         Ui.Card card = new Ui.Card(new BorderLayout(0, 10));
         JPanel top = new JPanel(new BorderLayout(0, 8));
@@ -281,14 +291,18 @@ public class MainWindow extends JFrame {
         progBar.setStringPainted(true);
         progBar.setString(READY_TEXT);
         progBar.setFont(Ui.font(Font.BOLD, 12f));
-        progBar.setPreferredSize(new Dimension(10, 26));
+        progBar.setPreferredSize(new Dimension(10, 24));
         top.add(progBar, BorderLayout.SOUTH);
-        card.add(top, BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(0, 14));
+        north.setOpaque(false);
+        north.add(buildRunRow(), BorderLayout.NORTH);
+        north.add(top, BorderLayout.CENTER);
+        card.add(north, BorderLayout.NORTH);
 
         textArea.setEditable(false);
         textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
-        textArea.setFont(Ui.mono(13f));
+        textArea.setFont(Ui.mono(12f));
         textArea.setForeground(Ui.TEXT);
         textArea.setBackground(Ui.SUBTLE_FILL);
         textArea.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
@@ -326,14 +340,14 @@ public class MainWindow extends JFrame {
 
     private static String welcomeText() {
         return "Welcome to 123VCF!\n\n"
-                + "1. Filter steps   - click \"Create / edit filters...\" to build\n"
-                + "                    them, or choose an existing filter file.\n"
-                + "2. Input VCF file - choose your annotated VCF.\n"
-                + "3. Output file    - choose where to save the result.\n\n"
-                + "Then press \"Let's Filter\". A summary of how many variants\n"
-                + "survived each step will appear here.\n\n"
-                + "New to 123VCF? Open the \"Guide & tutorial\" tab for a\n"
-                + "step-by-step walkthrough.";
+                + "1. Filter steps:   build them, or choose a\n"
+                + "                   saved filter file.\n"
+                + "2. Input VCF file: your annotated variants.\n"
+                + "3. Output file:    where to save the result.\n\n"
+                + "Then press \"Let's Filter\" above. A summary of\n"
+                + "how many variants passed each step appears here.\n\n"
+                + "New to 123VCF? See the \"Guide & tutorial\" tab\n"
+                + "for a step-by-step walkthrough.";
     }
 
     /** One of the three numbered step cards on the left. */

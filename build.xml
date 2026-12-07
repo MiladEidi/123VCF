@@ -10,6 +10,17 @@
 <project name="123VCF" default="default" basedir=".">
     <description>Builds, tests, and runs the project 123VCF.</description>
     <import file="nbproject/build-impl.xml"/>
+
+    <!-- Bundle the runtime libraries into dist/123VCF.jar so it runs on its
+         own ("java -jar 123VCF.jar") without a lib/ folder next to it. -->
+    <target name="-post-jar">
+        <property name="fatjar.excludes"
+                  value="META-INF/MANIFEST.MF,META-INF/*.SF,META-INF/*.DSA,META-INF/*.RSA,META-INF/*.EC,module-info.class,META-INF/versions/**/module-info.class"/>
+        <jar destfile="${dist.jar}" update="true" compress="true">
+            <zipfileset src="lib/jbzip2-0.9.jar" excludes="${fatjar.excludes}"/>
+            <zipfileset src="lib/flatlaf-3.5.4.jar" excludes="${fatjar.excludes}"/>
+        </jar>
+    </target>
     <!--
 
     There exist several targets which are by default empty and which can be 

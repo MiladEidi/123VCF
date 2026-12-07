@@ -52,22 +52,22 @@ or <code>.zip</code>.</p>
 <h2>Quick start</h2>
 <p>The <b>Filter</b> tab has three numbered cards. A card turns green when its step is done.</p>
 
-<h3>Step 1 &mdash; Filter steps</h3>
+<h3>Step 1 - Filter steps</h3>
 <p>Click <a href="app:builder"><b>Create / edit filters...</b></a> to open the Filter Builder, add your steps and press
 <b>Save and use for filtering</b>. If you already have a filter file from an earlier analysis, use
 <b>Choose file...</b> instead.</p>
 
-<h3>Step 2 &mdash; Input VCF file</h3>
+<h3>Step 2 - Input VCF file</h3>
 <p>Choose your annotated VCF file. It must have a normal VCF header: the first line starts with
 <code>##fileformat=VCF</code>, the annotations are declared in <code>##INFO</code> lines, and there is a column header line
 <code>#CHROM POS ID REF ALT QUAL FILTER INFO ...</code>.</p>
 
-<h3>Step 3 &mdash; Output file</h3>
+<h3>Step 3 - Output file</h3>
 <p>Choose where to save the result. End the name with <code>.vcf</code>, <code>.vcf.gz</code> or <code>.vcf.bz2</code>.
 If you leave the extension off, <code>.vcf</code> is added.</p>
 
 <h3>Run</h3>
-<p>Check the <b>Options</b>, then press the red <b>Let's Filter</b> button. The progress bar shows how far it has got.
+<p>Check the <b>Options</b>, then press the red <b>Let's Filter</b> button at the top of the Results panel. The progress bar shows how far it has got.
 When it finishes, the <b>Results</b> panel shows how many variants survived each step, and
 <b>Open output folder</b> takes you straight to your files.</p>
 
@@ -93,11 +93,11 @@ it opens for editing.</p>
 <h3>3. Add a step</h3>
 <p>Click <b>+ Add step...</b>. A small window asks three things:</p>
 <ol>
-<li><b>Filter on</b> &mdash; what kind of filter this is (see <a href="#types">Filter types explained</a>).</li>
-<li><b>Annotation</b> &mdash; for annotation filters, which INFO field to look at. Pick it from the list or type it.
+<li><b>Filter on</b> - what kind of filter this is (see <a href="#types">Filter types explained</a>).</li>
+<li><b>Annotation</b> - for annotation filters, which INFO field to look at. Pick it from the list or type it.
 Below the box you'll see the field's description from the VCF header. If the field holds numbers but you chose a text filter
 (or the other way round), you'll get a tip.</li>
-<li><b>Matching variants: Keep them / Remove them</b> &mdash; whether variants that match this step stay or go.</li>
+<li><b>Matching variants: Keep them / Remove them</b> - whether variants that match this step stay or go.</li>
 </ol>
 <p>Then fill in the values or conditions. At the bottom, <b>Line written to the filter file</b> shows the result as you type.
 If something is missing, a red message tells you exactly what. Press <b>OK</b> when it says <i>Ready</i>.</p>
@@ -128,10 +128,10 @@ If something is missing, a red message tells you exactly what. Press <b>OK</b> w
 
 <table class="grid" width="100%">
 <tr><th width="24%">Filter on</th><th>A variant matches when...</th><th width="30%">Typical use</th></tr>
-<tr><td><b>Annotation text &ndash; exact match</b></td>
+<tr><td><b>Annotation text - exact match</b></td>
 <td>the annotation is <i>exactly</i> one of your values. With several values, any one of them is enough. Case is ignored.</td>
 <td>Keep <code>Func.refGene</code> = exonic, splicing</td></tr>
-<tr><td><b>Annotation text &ndash; contains</b></td>
+<tr><td><b>Annotation text - contains</b></td>
 <td>the annotation <i>contains</i> one of your values anywhere in it. Case is ignored.</td>
 <td>Remove <code>ExonicFunc.refGene</code> containing "synonymous"</td></tr>
 <tr><td><b>Annotation number</b></td>
@@ -203,8 +203,8 @@ The VCF is annotated with ANNOVAR and gnomAD, and has three samples: <code>Proba
 <tr><th>#</th><th>Filter on</th><th>Settings</th><th>Why</th></tr>
 <tr><td>1</td><td>Variant quality (QUAL)</td><td>Keep, value &ge; 30</td><td>Drop low-confidence calls first.</td></tr>
 <tr><td>2</td><td>Sample read depth (DP)</td><td>Keep, All samples &ge; 10</td><td>Every family member must be well covered.</td></tr>
-<tr><td>3</td><td>Annotation text &ndash; exact</td><td>Keep, <code>Func.refGene</code> = exonic, splicing</td><td>Focus on coding and splice sites.</td></tr>
-<tr><td>4</td><td>Annotation text &ndash; contains</td><td>Remove, <code>ExonicFunc.refGene</code> contains synonymous</td><td>Silent changes rarely cause disease.</td></tr>
+<tr><td>3</td><td>Annotation text - exact</td><td>Keep, <code>Func.refGene</code> = exonic, splicing</td><td>Focus on coding and splice sites.</td></tr>
+<tr><td>4</td><td>Annotation text - contains</td><td>Remove, <code>ExonicFunc.refGene</code> contains synonymous</td><td>Silent changes rarely cause disease.</td></tr>
 <tr><td>5</td><td>Annotation number</td><td>Keep, <code>gnomAD_exome_ALL</code> &lt; 0.001</td><td>De novo variants should be very rare.</td></tr>
 <tr><td>6</td><td>Sample genotype (GT)</td><td>Keep, Proband = Heterozygous, Mother = Homozygous reference, Father = Homozygous reference</td><td>The actual de novo pattern.</td></tr>
 </table>
@@ -378,7 +378,7 @@ Remove header or <code>track</code> lines.</p>
 <p>Yes. A filter file is reusable for any VCF annotated the same way. In the main window use <b>Choose file...</b>, or open it
 in the Filter Builder with <b>Open filter file...</b> to adjust it first.</p>
 
-<p class="muted"><br>123VCF by Milad Eidi &mdash; updates at
+<p class="muted"><br>123VCF by Milad Eidi - updates at
 <a href="https://sourceforge.net/projects/project123vcf/">sourceforge.net/projects/project123vcf</a>.</p>
 
 </body>
