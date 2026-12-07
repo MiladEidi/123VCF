@@ -5,5 +5,5 @@
 # NetBeans machine-specific settings
 /nbproject/private/
 
-# Claude Code internal tooling
+# Local tooling
 /.github/modernize/
